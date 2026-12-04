@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using Vip.DFe.Danfe;
+using Vip.DFe.Danfe.Enum;
 using Vip.DFe.Danfe.Modelo;
 using Vip.DFe.Demo.Data;
 using Vip.DFe.Demo.Enums;
@@ -14,6 +15,7 @@ using Vip.DFe.Demo.Helpers;
 using Vip.DFe.Demo.Models;
 using Vip.DFe.Demo.Services;
 using Vip.DFe.Document;
+using Vip.DFe.Exception;
 using Vip.DFe.NFe;
 using Vip.DFe.NFe.Enum;
 using Vip.DFe.NFe.Interfaces;
@@ -45,6 +47,20 @@ namespace Vip.DFe.Demo
         private readonly BindingList<MeioPagamento> _meioPagamentos;
         private NFeService _service;
 
+        private static readonly TipoImpressao[] TiposImpressaoNFe = {TipoImpressao.NormalRetrato, TipoImpressao.NormalPaisagem, TipoImpressao.SimplificadoTipo2};
+
+        private static readonly Dictionary<LarguraBobina, string> LargurasBobina = new Dictionary<LarguraBobina, string>
+        {
+            {LarguraBobina.Mm80, "80 mm"},
+            {LarguraBobina.Mm58, "58 mm"}
+        };
+
+        private static readonly Dictionary<PosicaoQrCode, string> PosicoesQrCode = new Dictionary<PosicaoQrCode, string>
+        {
+            {PosicaoQrCode.Lateral, "Lateral"},
+            {PosicaoQrCode.Centralizado, "Centralizado"}
+        };
+
         #endregion
 
         #region Construtores
@@ -65,6 +81,9 @@ namespace Vip.DFe.Demo
             cboDestinoOperacao.DataSource(NFeDestinoOperacao.Interna);
             cboIndicadorPresenca.DataSource(NFePresencaComprador.Presencial);
             cboVersaoQrCode.DataSource(NFeVersaoQrCode.V2);
+            cboNFeTipoImpressao.DataSource = TiposImpressaoNFe.Select(x => x.GetDescription()).ToList();
+            cboDanfeBobinaLargura.DataSource = LargurasBobina.Select(x => x.Value).ToList();
+            cboDanfeBobinaPosicaoQrCode.DataSource = PosicoesQrCode.Select(x => x.Value).ToList();
             cboEmitenteRegimeTributario.DataSource(RegimeTributario.Normal);
             cboDestinatarioIndicadorInscricaoEstadual.DataSource(NFeIndIeDest.NaoContribuinte);
             cboTransporteModalidadeFrete.DataSource(NFeModalidadeFrete.SemFrete);
@@ -176,6 +195,45 @@ namespace Vip.DFe.Demo
             txtCertificadoNumeroSerie.Text = certificado == null ? "" : certificado.NumeroSerie;
         }
 
+        private void btnDanfeSelecionarXml_Click(object sender, EventArgs e)
+        {
+            var caminho = ObterCaminhoArquivo();
+            if (caminho.IsNullOrEmpty()) return;
+
+            txtDanfeArquivoXml.Text = caminho;
+            rdbDanfeOrigemArquivo.Checked = true;
+        }
+
+        private void btnDanfeSelecionarLogo_Click(object sender, EventArgs e)
+        {
+            using (var dialog = new OpenFileDialog())
+            {
+                dialog.CheckFileExists = true;
+                dialog.Filter = "Imagem JPEG (*.jpg;*.jpeg)|*.jpg;*.jpeg";
+                if (dialog.ShowDialog() == DialogResult.OK) txtDanfeBobinaLogo.Text = dialog.FileName;
+            }
+        }
+
+        private void rdbDanfeOrigem_CheckedChanged(object sender, EventArgs e)
+        {
+            AtualizarOrigemDanfe();
+        }
+
+        private void btnDanfeGerarA4_Click(object sender, EventArgs e)
+        {
+            ExecutarDanfe(GerarDanfe);
+        }
+
+        private void btnDanfeGerarEvento_Click(object sender, EventArgs e)
+        {
+            ExecutarDanfe(GerarDanfeEvento);
+        }
+
+        private void btnDanfeGerarBobina_Click(object sender, EventArgs e)
+        {
+            ExecutarDanfe(GerarDanfeBobina);
+        }
+
         private void btnExecutar_Click(object sender, EventArgs e)
         {
             _service = ObterServico();
@@ -258,6 +316,11 @@ namespace Vip.DFe.Demo
 
                 MessageBox.Show($"Função: {funcao.GetDescription()} executada", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
+            catch (VipException ex)
+            {
+                Console.WriteLine(ex);
+                MessageBox.Show(ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
             catch (System.Exception ex)
             {
                 Console.WriteLine(ex);
@@ -328,21 +391,7 @@ namespace Vip.DFe.Demo
                 return;
             }
 
-            var dataHora = DateTime.Now.ToString("ddMMyymmss");
-            var caminhoPdf = $@"{txtDiretorioArquivos.Text}\danfe{dataHora}.pdf";
-
-            var modelo = txtXml.Text.IsNotNullOrEmpty() ? DanfeEventoViewModel.CriarDoConteudoXml(txtXml.Text) : DanfeEventoViewModel.CriarDeArquivoXml(txtParametro.Text);
-            modelo.DefinirTextoCreditos("Emitido pelo software VipERP - www.vipsolucoes.com");
-
-            using (var danfe = new DanfeEventoService(modelo))
-            {
-                //danfe.AdicionarLogoImagem(@"C:\caminhoLogotipo.jpg");
-                danfe.Gerar();
-                danfe.Salvar(caminhoPdf);
-            }
-
-            if (MessageBox.Show("Deseja abrir o arquivo gerado?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No) return;
-            Process.Start(new ProcessStartInfo {FileName = caminhoPdf, UseShellExecute = true, WorkingDirectory = "D:\\"});
+            GerarDanfeEvento(txtXml.Text, txtParametro.Text);
         }
 
         private void FuncaoGerarDanfe()
@@ -355,24 +404,7 @@ namespace Vip.DFe.Demo
                 return;
             }
 
-            var dataHora = DateTime.Now.ToString("ddMMyymmss");
-            var caminhoPdf = $@"{txtDiretorioArquivos.Text}\danfe{dataHora}.pdf";
-
-            var modelo = txtXml.Text.IsNotNullOrEmpty() ? DanfeViewModel.CriarDoConteudoXml(txtXml.Text) : DanfeViewModel.CriarDeArquivoXml(txtParametro.Text);
-            modelo.DefinirTextoCreditos("Emitido pelo software VipERP - www.vipsolucoes.com");
-            modelo.PreferirEmitenteNomeFantasia = true;
-            modelo.ExibirBlocoLocalEntrega = false;
-            modelo.ExibirBlocoLocalRetirada = false;
-
-            using (var danfe = new DanfeService(modelo))
-            {
-                //danfe.AdicionarLogoImagem(@"C:\caminhoLogotipo.jpg");
-                danfe.Gerar();
-                danfe.Salvar(caminhoPdf);
-            }
-
-            if (MessageBox.Show("Deseja abrir o arquivo gerado?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No) return;
-            Process.Start(new ProcessStartInfo {FileName = caminhoPdf, UseShellExecute = true, WorkingDirectory = "D:\\"});
+            GerarDanfe(txtXml.Text, txtParametro.Text);
         }
 
         private void FuncaoCartaCorrecao()
@@ -639,7 +671,7 @@ namespace Vip.DFe.Demo
                 IdDest = _configuracao.DestinoOperacao,
                 ProcEmi = ProcessoEmissao.AplicativoContribuinte,
                 IndFinal = _configuracao.ConsumidorFinal ? NFeConsumidorFinal.Sim : NFeConsumidorFinal.Nao,
-                TipoImpressao = _configuracao.Modelo.Equals(NFeModelo.NFe) ? TipoImpressao.NormalRetrato : TipoImpressao.NFCe,
+                TipoImpressao = _configuracao.Modelo.Equals(NFeModelo.NFe) ? _configuracao.NFeTipoImpressao : TipoImpressao.NFCe,
                 IndPres = _configuracao.IndicadorPresenca,
                 CDV = 0 //notaFiscal.ChaveAcesso.IsNotNullOrEmpty() ? notaFiscal.ChaveAcesso.Right(1).ToInt() : 0
             };
@@ -1437,6 +1469,155 @@ namespace Vip.DFe.Demo
 
         #endregion
 
+        #region Métodos DANFE
+
+        /// <summary>
+        ///     DANFE do evento (CC-e, cancelamento) a partir do conteúdo XML ou, se vazio, do caminho do arquivo.
+        /// </summary>
+        private void GerarDanfeEvento(string xml, string caminhoXml)
+        {
+            var caminhoPdf = ObterCaminhoPdf("danfe-evento");
+
+            var modelo = xml.IsNotNullOrEmpty() ? DanfeEventoViewModel.CriarDoConteudoXml(xml) : DanfeEventoViewModel.CriarDeArquivoXml(caminhoXml);
+            modelo.DefinirTextoCreditos("Emitido pelo software VipERP - www.vipsolucoes.com");
+
+            using (var danfe = new DanfeEventoService(modelo))
+            {
+                //danfe.AdicionarLogoImagem(@"C:\caminhoLogotipo.jpg");
+                danfe.Gerar();
+                danfe.Salvar(caminhoPdf);
+            }
+
+            PerguntarAbrirPdf(caminhoPdf);
+        }
+
+        /// <summary>
+        ///     DANFE A4 da NF-e (retrato ou paisagem, conforme o tpImp do XML).
+        /// </summary>
+        private void GerarDanfe(string xml, string caminhoXml)
+        {
+            var caminhoPdf = ObterCaminhoPdf("danfe");
+
+            var modelo = xml.IsNotNullOrEmpty() ? DanfeViewModel.CriarDoConteudoXml(xml) : DanfeViewModel.CriarDeArquivoXml(caminhoXml);
+            modelo.DefinirTextoCreditos("Emitido pelo software VipERP - www.vipsolucoes.com");
+            modelo.PreferirEmitenteNomeFantasia = true;
+            modelo.ExibirBlocoLocalEntrega = false;
+            modelo.ExibirBlocoLocalRetirada = false;
+            modelo.UsarLeiauteAnterior = _configuracao.DanfeUsarLeiauteAnterior;
+
+            using (var danfe = new DanfeService(modelo))
+            {
+                //danfe.AdicionarLogoImagem(@"C:\caminhoLogotipo.jpg");
+                danfe.Gerar();
+                danfe.Salvar(caminhoPdf);
+            }
+
+            PerguntarAbrirPdf(caminhoPdf);
+        }
+
+        /// <summary>
+        ///     DANFE em bobina: NFC-e (modelo 65) ou NF-e modelo 55 com tpImp = 6 (DANFE Simplificado Tipo 2). Nos demais
+        ///     casos a lib lança VipException.
+        /// </summary>
+        private void GerarDanfeBobina(string xml, string caminhoXml)
+        {
+            var caminhoPdf = ObterCaminhoPdf("danfe-bobina");
+
+            using (var danfe = xml.IsNotNullOrEmpty() ? DanfeBobinaService.CriarDeStringXml(xml) : DanfeBobinaService.CriarDeArquivoXml(caminhoXml))
+            {
+                danfe.Largura = _configuracao.DanfeBobinaLargura;
+                danfe.PosicaoQrCode = _configuracao.DanfeBobinaPosicaoQrCode;
+                danfe.ViaEstabelecimento = _configuracao.DanfeBobinaViaEstabelecimento;
+                danfe.ExibirDetalheItens = _configuracao.DanfeBobinaExibirDetalheItens;
+                danfe.ExibirMensagemProtocolo = _configuracao.DanfeBobinaExibirMensagemProtocolo;
+
+                if (_configuracao.DanfeBobinaLogo.IsNotNullOrEmpty())
+                {
+                    if (!File.Exists(_configuracao.DanfeBobinaLogo)) throw new FileNotFoundException($"Logotipo não encontrado: {_configuracao.DanfeBobinaLogo}");
+                    danfe.AdicionarLogoImagem(_configuracao.DanfeBobinaLogo);
+                }
+
+                danfe.Gerar();
+                danfe.Salvar(caminhoPdf);
+            }
+
+            PerguntarAbrirPdf(caminhoPdf);
+        }
+
+        /// <summary>
+        ///     Executa uma geração de DANFE disparada pela aba DANFE: grava as opções, resolve a origem do XML e trata os
+        ///     erros com mensagem amigável.
+        /// </summary>
+        private void ExecutarDanfe(Action<string, string> gerar)
+        {
+            SalvarConfiguracao();
+
+            string xml = null, caminhoXml = null;
+
+            if (rdbDanfeOrigemAbaXml.Checked)
+            {
+                xml = txtXml.Text;
+                if (xml.IsNullOrEmpty())
+                {
+                    MessageBox.Show("A aba XML (em Ações) está vazia. Cole o XML lá ou escolha um arquivo.", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+            }
+            else
+            {
+                if (txtDanfeArquivoXml.Text.IsNullOrEmpty()) txtDanfeArquivoXml.Text = ObterCaminhoArquivo();
+
+                caminhoXml = txtDanfeArquivoXml.Text;
+                if (caminhoXml.IsNullOrEmpty()) return;
+
+                if (!File.Exists(caminhoXml))
+                {
+                    MessageBox.Show($"Arquivo XML não encontrado:\r\n{caminhoXml}", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+            }
+
+            Cursor = Cursors.WaitCursor;
+            try
+            {
+                gerar(xml, caminhoXml);
+            }
+            catch (VipException ex)
+            {
+                Cursor = Cursors.Default;
+                MessageBox.Show(ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (System.Exception ex)
+            {
+                Console.WriteLine(ex);
+                Cursor = Cursors.Default;
+                var mensagem = ex.Message + (ex.InnerException.IsNotNull() ? "\r\n\r\n" + ex.InnerException.Message : "");
+                MessageBox.Show("Não foi possível gerar o DANFE.\r\n\r\n" + mensagem, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+            }
+        }
+
+        private string ObterCaminhoPdf(string prefixo)
+        {
+            var diretorio = txtDiretorioArquivos.Text;
+            if (diretorio.IsNotNullOrEmpty()) Directory.CreateDirectory(diretorio);
+
+            var dataHora = DateTime.Now.ToString("ddMMyymmss");
+            return Path.Combine(diretorio, $"{prefixo}{dataHora}.pdf");
+        }
+
+        private void PerguntarAbrirPdf(string caminhoPdf)
+        {
+            Cursor = Cursors.Default;
+            if (MessageBox.Show("Deseja abrir o arquivo gerado?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No) return;
+            Process.Start(new ProcessStartInfo {FileName = caminhoPdf, UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(caminhoPdf) ?? ""});
+        }
+
+        #endregion
+
         #region Métodos
 
         private void CarregarCampos()
@@ -1451,12 +1632,19 @@ namespace Vip.DFe.Demo
             cboDestinoOperacao.Text = _configuracao.DestinoOperacao.GetDescription();
             cboIndicadorPresenca.Text = _configuracao.IndicadorPresenca.GetDescription();
             cboVersaoQrCode.Text = _configuracao.NFCeVersaoQrCode.GetDescription();
+            cboNFeTipoImpressao.Text = (TiposImpressaoNFe.Contains(_configuracao.NFeTipoImpressao) ? _configuracao.NFeTipoImpressao : TipoImpressao.NormalRetrato).GetDescription();
+            cboDanfeBobinaLargura.Text = LargurasBobina[_configuracao.DanfeBobinaLargura];
+            cboDanfeBobinaPosicaoQrCode.Text = PosicoesQrCode[_configuracao.DanfeBobinaPosicaoQrCode];
             cboEmitenteRegimeTributario.Text = _configuracao.EmitenteRegimeTributario.GetDescription();
             cboDestinatarioIndicadorInscricaoEstadual.Text = _configuracao.DestinatarioIndicadorInscricaoEstadual.GetDescription();
             cboTransporteModalidadeFrete.Text = _configuracao.TransporteModalidadeFrete.GetDescription();
 
             this.PreencherTextBox(_configuracao);
             this.PreencherCheckBox(_configuracao);
+
+            rdbDanfeOrigemAbaXml.Checked = _configuracao.DanfeUsarXmlDaAba;
+            rdbDanfeOrigemArquivo.Checked = !_configuracao.DanfeUsarXmlDaAba;
+            AtualizarOrigemDanfe();
         }
 
         private void SalvarConfiguracao()
@@ -1496,6 +1684,7 @@ namespace Vip.DFe.Demo
             _configuracao.IdToken = txtIdToken.Text;
             _configuracao.CscToken = txtCscToken.Text;
             _configuracao.NFCeVersaoQrCode = cboVersaoQrCode.GetEnumValue<NFeVersaoQrCode>();
+            _configuracao.NFeTipoImpressao = cboNFeTipoImpressao.GetEnumValue<TipoImpressao>();
             _configuracao.ConsumidorFinal = ckbConsumidorFinal.Checked;
 
             _configuracao.EmitenteCnpj = txtEmitenteCnpj.Text;
@@ -1538,6 +1727,16 @@ namespace Vip.DFe.Demo
             _configuracao.VolumeQuantidade = txtVolumeQuantidade.Text.ToInt();
             _configuracao.VolumePesoBruto = txtVolumePesoBruto.Text.ToDecimal();
             _configuracao.VolumePesoLiquido = txtVolumePesoLiquido.Text.ToDecimal();
+
+            _configuracao.DanfeUsarXmlDaAba = rdbDanfeOrigemAbaXml.Checked;
+            _configuracao.DanfeArquivoXml = txtDanfeArquivoXml.Text;
+            _configuracao.DanfeUsarLeiauteAnterior = ckbDanfeUsarLeiauteAnterior.Checked;
+            _configuracao.DanfeBobinaLargura = LargurasBobina.FirstOrDefault(x => x.Value == cboDanfeBobinaLargura.Text).Key;
+            _configuracao.DanfeBobinaPosicaoQrCode = PosicoesQrCode.FirstOrDefault(x => x.Value == cboDanfeBobinaPosicaoQrCode.Text).Key;
+            _configuracao.DanfeBobinaViaEstabelecimento = ckbDanfeBobinaViaEstabelecimento.Checked;
+            _configuracao.DanfeBobinaExibirDetalheItens = ckbDanfeBobinaExibirDetalheItens.Checked;
+            _configuracao.DanfeBobinaExibirMensagemProtocolo = ckbDanfeBobinaExibirMensagemProtocolo.Checked;
+            _configuracao.DanfeBobinaLogo = txtDanfeBobinaLogo.Text;
 
             _serviceConfiguracao.Salvar(_configuracao);
         }
@@ -1597,6 +1796,12 @@ namespace Vip.DFe.Demo
         private void AtualizarListaMeioPagamento()
         {
             lstFormasPagamento.Refresh();
+        }
+
+        private void AtualizarOrigemDanfe()
+        {
+            txtDanfeArquivoXml.Enabled = rdbDanfeOrigemArquivo.Checked;
+            btnDanfeSelecionarXml.Enabled = rdbDanfeOrigemArquivo.Checked;
         }
 
         private NFeService ObterServico()

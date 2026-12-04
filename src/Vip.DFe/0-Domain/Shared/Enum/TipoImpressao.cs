@@ -25,7 +25,8 @@ namespace Vip.DFe.Shared.Enum
 
         /// <summary>
         ///     DANFE Simplificado Tipo 2 (Ajuste SINIEF 13/26). Usado em NF-e modelo 55 emitida em operação que normalmente
-        ///     seria NFC-e. Exige QR Code v3, ainda não gerado pela lib para o modelo 55.
+        ///     seria NFC-e. Exige QR Code v3 em infNFeSupl (gerado por <c>NFe.GerarQrCode</c>); o DANFE em bobina é gerado
+        ///     pelo <c>DanfeBobinaService</c>.
         /// </summary>
         [DFeEnum("6")] [Description("6 - DANFE Simplificado Tipo 2")]
         SimplificadoTipo2 = 6,

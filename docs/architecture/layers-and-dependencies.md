@@ -18,7 +18,7 @@
 - `1-Services` usa `VipComponent` (`2-Core/Controls`) como base dos orquestradores, `Guard`/`VipException` (`3-Infra/Exception`), `Extensions` e `ServiceClientBase`/`Soap12ServiceClientBase` (`2-Core/Service`).
 - `NFeService` depende dos servs `1-Services/NFe/Serv*` (autorização, retorno, consulta, inutilização, evento, status), cada um expondo `XxxServXxx` + `Request/Response`.
 - A comunicação SOAP herda de `ClientBase<T>` (WCF) via `ServiceClientBase<T>` (`2-Core/Service`). **Todos os servs SEFAZ usam SOAP 1.2**: `NFeServBase<T>` → `ServiceClient<TConfig, TService>` (`ServiceClient.cs:14`) → `Soap12ServiceClientBase<T>` → `ServiceClientBase<T>`.
-- DANFE depende de `Vip.Pdf` (que empacota `org.pdfclown`) para geração de PDF.
+- DANFE depende de `Vip.Pdf` (que empacota `org.pdfclown`) para geração de PDF. O DANFE em bobina (`DanfeBobinaService`) usa também o `QRCoder` (MIT, `netstandard2.0`) só para gerar a matriz de módulos do QR Code (`0-Domain/Danfe/Bobina/BobinaQrCode.cs`); o desenho é vetorial no PDF, sem bitmap.
 - SAT depende de DLL nativa do fabricante (`C:\SAT\sat.dll` default) via P/Invoke dinâmico (`1-Services/SAT/Manager`).
 - `Vip.DFe.Tests` e `Vip.DFe.Demo` referenciam a biblioteca; a Demo usa ainda `Vip.Extensions`, `Vip.Fiscal`, `Newtonsoft.Json` e `FastColoredTextBox`.
 

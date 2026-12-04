@@ -16,6 +16,7 @@
 | `CFeService` | `Vip.DFe.SAT` | Operações CFe-SAT |
 | `DanfeService` | `Vip.DFe.Danfe` | Geração de DANFE (PDF) |
 | `DanfeEventoService` | `Vip.DFe.Danfe` | DANFE de evento (cancelamento/CCe) |
+| `DanfeBobinaService` | `Vip.DFe.Danfe` | DANFE NFC-e e DANFE Simplificado Tipo 2 em PDF bobina (80/58 mm) |
 | `DFeDocument<T>` / `DFeSignDocument<T>` / `DFeCollection` | `Vip.DFe.Document` | Base para modelos: load/save/serialize/assinatura |
 | `NFeConfig`, `SatConfig`, `SatArquivos` | `Vip.DFe.NFe.Configuration` / `Vip.DFe.SAT.Configuration` | Configuração dos serviços |
 | `DFeSerializer<T>` | `Vip.DFe.Serializer` | Serialização XML por atributos |
@@ -65,7 +66,33 @@ DanfeEventoViewModel.CriarDeArquivoXml/CriarDoConteudoXml
 
 - **`DanfeViewModel.ModoEspelho`**: `true` quando o XML não traz protocolo (`NFe` sem `protNFe`). Nesse modo `ProtocoloAutorizacao`, `CodigoStatusReposta` e `DescricaoStatusReposta` ficam nulos e o `DanfeService` imprime "DANFE SEM VALOR FISCAL" / "SEM AUTORIZAÇÃO DE USO" (pré-visualização).
 - **Leiaute (NT 2026.010)**: o `DanfeService` gera por padrão o leiaute da NT 2026.010 (IBS/CBS/IS, CRT no emitente, tabela de itens com bases/alíquotas/valores por tributo), em retrato ou paisagem (`DanfeViewModel.Orientacao`, paisagem só com `tpImp=2`; no paisagem o canhoto fica na borda direita). **`DanfeViewModel.UsarLeiauteAnterior = true`** (definir antes de `new DanfeService(...)`) gera o leiaute antigo, sem os tributos da RTC — saída temporária de transição, pode ser removida em versão futura. No leiaute novo, os quadros de local de retirada/entrega só aparecem quando há dados e o de cálculo do ISSQN só quando há valor de ISSQN (`vServ`/`vBC`/`vISS` > 0) — o domínio sempre instancia esses grupos; no anterior, as regras antigas foram mantidas. Limitação e hipótese a validar sobre `gRed` e campos por item: ver `docs/notas-tecnicas.md` (NT 2026.010).
-- **Somente modelo 55**: `ide.Modelo != NFeModelo.NFe` lança `NotSupportedException` ("Somente o mod==55 está implementado."); `tpEmis` fora de Normal/SVC-AN/SVC-RS também lança `NotSupportedException`.
+- **Somente modelo 55**: `ide.Modelo != NFeModelo.NFe` lança `NotSupportedException` ("Somente o mod==55 está implementado."); `tpEmis` fora de Normal/SVC-AN/SVC-RS também lança `NotSupportedException`. Para NFC-e use o `DanfeBobinaService`.
+
+### DANFE em bobina (`DanfeBobinaService`)
+
+DANFE NFC-e (modelo 65, Manual de Padrões do DANFE NFC-e v6.0) e DANFE Simplificado Tipo 2 (NF-e modelo 55 com `tpImp=6`, NT 2026.003) num PDF de página única, com 80 ou 58 mm de largura e a altura do conteúdo. A impressão ESC/POS não faz parte da lib.
+
+```text
+DanfeBobinaService.CriarDeArquivoXml(string caminho | Stream) / CriarDeStringXml(string)   // raiz nfeProc ou NFe
+new DanfeBobinaService(NFeProc) / new DanfeBobinaService(NFe) / new DanfeBobinaService(NFe, NFeInfProt)
+  → opções → [AdicionarLogoImagem/AdicionarLogoPdf] → Gerar() (opcional) → Salvar(path/stream) / ObterPdfBytes()
+```
+
+| Opção | Padrão | Observação |
+|---|---|---|
+| `Largura` (`LarguraBobina.Mm80` / `Mm58`) | `Mm80` | Em 58 mm os itens saem em duas linhas e o QR Code fica sempre centralizado |
+| `PosicaoQrCode` (`Lateral` / `Centralizado`) | `Lateral` | Lateral = QR Code à esquerda do consumidor e da identificação |
+| `ViaEstabelecimento` | `false` | Imprime "Via do Estabelecimento" ao lado da data de emissão (2ª via da contingência off-line); na contingência a 1ª via recebe "Via Consumidor" |
+| `ExibirDetalheItens` | `true` | `false` gera o DANFE NFC-e resumido (só quando a UF permite e o consumidor pede); no Simplificado Tipo 2 lança `VipException` em `Gerar()` |
+| `ExibirMensagemProtocolo` | `true` | Imprime o `xMsg` do protocolo (autorização com alerta, cStat 120) na divisão VIII. O Manual do DANFE NFC-e admite "a critério da UF" e a NT 2026.003 não prevê para o Tipo 2: desligue se a UF não aceitar |
+| `MargemLateral` | 4 mm (80) / 5 mm (58) | Mínimo 2 mm; áreas úteis padrão de 72 mm e 48 mm |
+
+- `AlturaPagina` (mm) fica disponível depois de `Gerar()`; `Salvar`/`ObterPdfBytes` chamam `Gerar()` se ainda não foi chamado; um segundo `Gerar()` lança `InvalidOperationException`.
+- O construtor lança `VipException` para NF-e modelo 55 com `tpImp` ≠ 6 ("use o DanfeService") e para documento sem `infNFeSupl/qrCode` (gere antes com `NFe.GerarQrCode`).
+- Protocolo: com `nfeProc`, imprime `nProt` e `dhRecbto`; na contingência off-line (`tpEmis=9`) o protocolo é suprimido mesmo que exista e são impressos os textos de contingência. Sem protocolo e fora da contingência, imprime "DOCUMENTO SEM AUTORIZAÇÃO DE USO - SEM VALOR FISCAL" (pré-visualização; texto da lib, não previsto no manual nem na NT, para que o DANFE de nota não autorizada não pareça válido). `xMsg` do protocolo (se `ExibirMensagemProtocolo`) e `infAdFisco` saem na divisão VIII; `vTotTrib` e `infCpl` na IX.
+- Datas impressas no horário do offset do XML (`dhEmi`/`dhRecbto`), não no fuso da máquina.
+- QR Code: QRCoder (nível M, UTF-8), desenhado como retângulos vetoriais, 28 mm com 2 mm de zona de silêncio por lado. Fonte Helvetica.
+- Como o `DanfeService`, depende do `Vip.Pdf`/`System.Drawing.Common`: gerar o PDF só funciona no Windows.
 
 ## Contratos de resposta
 

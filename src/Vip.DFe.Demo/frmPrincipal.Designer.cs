@@ -206,6 +206,33 @@
             this.txtEnvio = new FastColoredTextBoxNS.FastColoredTextBox();
             this.txtResultado = new FastColoredTextBoxNS.FastColoredTextBox();
             this.ckbEnviarModoSincrono = new System.Windows.Forms.CheckBox();
+            this.lblNFeTipoImpressao = new System.Windows.Forms.Label();
+            this.cboNFeTipoImpressao = new System.Windows.Forms.ComboBox();
+            this.tbpDanfe = new System.Windows.Forms.TabPage();
+            this.gpbDanfeOrigem = new System.Windows.Forms.GroupBox();
+            this.gpbDanfeA4 = new System.Windows.Forms.GroupBox();
+            this.gpbDanfeBobina = new System.Windows.Forms.GroupBox();
+            this.lblDanfeAjuda = new System.Windows.Forms.Label();
+            this.btnDanfeSelecionarXml = new System.Windows.Forms.Button();
+            this.txtDanfeArquivoXml = new System.Windows.Forms.TextBox();
+            this.rdbDanfeOrigemAbaXml = new System.Windows.Forms.RadioButton();
+            this.rdbDanfeOrigemArquivo = new System.Windows.Forms.RadioButton();
+            this.btnDanfeGerarA4 = new System.Windows.Forms.Button();
+            this.btnDanfeGerarEvento = new System.Windows.Forms.Button();
+            this.lblDanfeA4Observacao = new System.Windows.Forms.Label();
+            this.ckbDanfeUsarLeiauteAnterior = new System.Windows.Forms.CheckBox();
+            this.btnDanfeGerarBobina = new System.Windows.Forms.Button();
+            this.lblDanfeBobinaObservacao = new System.Windows.Forms.Label();
+            this.ckbDanfeBobinaExibirMensagemProtocolo = new System.Windows.Forms.CheckBox();
+            this.ckbDanfeBobinaExibirDetalheItens = new System.Windows.Forms.CheckBox();
+            this.ckbDanfeBobinaViaEstabelecimento = new System.Windows.Forms.CheckBox();
+            this.btnDanfeSelecionarLogo = new System.Windows.Forms.Button();
+            this.txtDanfeBobinaLogo = new System.Windows.Forms.TextBox();
+            this.lblDanfeBobinaLogo = new System.Windows.Forms.Label();
+            this.cboDanfeBobinaPosicaoQrCode = new System.Windows.Forms.ComboBox();
+            this.lblDanfeBobinaPosicaoQrCode = new System.Windows.Forms.Label();
+            this.cboDanfeBobinaLargura = new System.Windows.Forms.ComboBox();
+            this.lblDanfeBobinaLargura = new System.Windows.Forms.Label();
             this.tbcPrincipal.SuspendLayout();
             this.tbpIdentificacao.SuspendLayout();
             this.gpbEmitente.SuspendLayout();
@@ -229,6 +256,10 @@
             this.tbpEnvio.SuspendLayout();
             this.tbpSoap.SuspendLayout();
             this.tbpResultado.SuspendLayout();
+            this.tbpDanfe.SuspendLayout();
+            this.gpbDanfeOrigem.SuspendLayout();
+            this.gpbDanfeA4.SuspendLayout();
+            this.gpbDanfeBobina.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.txtEnvelopSoap)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtEnvio)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtResultado)).BeginInit();
@@ -240,6 +271,7 @@
             this.tbcPrincipal.Controls.Add(this.tbpDestinatario);
             this.tbcPrincipal.Controls.Add(this.tbpItens);
             this.tbcPrincipal.Controls.Add(this.tbpAcoes);
+            this.tbcPrincipal.Controls.Add(this.tbpDanfe);
             this.tbcPrincipal.ItemSize = new System.Drawing.Size(165, 19);
             this.tbcPrincipal.Location = new System.Drawing.Point(12, 12);
             this.tbcPrincipal.Multiline = true;
@@ -535,6 +567,8 @@
             this.gpbInformacaoDocumento.Controls.Add(this.lblUltimoNumeroNFCe);
             this.gpbInformacaoDocumento.Controls.Add(this.cboVersaoQrCode);
             this.gpbInformacaoDocumento.Controls.Add(this.lblVersaoQrCode);
+            this.gpbInformacaoDocumento.Controls.Add(this.cboNFeTipoImpressao);
+            this.gpbInformacaoDocumento.Controls.Add(this.lblNFeTipoImpressao);
             this.gpbInformacaoDocumento.Controls.Add(this.txtCscToken);
             this.gpbInformacaoDocumento.Controls.Add(this.lblCscToken);
             this.gpbInformacaoDocumento.Controls.Add(this.txtIdToken);
@@ -631,6 +665,26 @@
             this.cboVersaoQrCode.Size = new System.Drawing.Size(120, 22);
             this.cboVersaoQrCode.TabIndex = 9;
             // 
+            // lblNFeTipoImpressao
+            // 
+            this.lblNFeTipoImpressao.AutoSize = true;
+            this.lblNFeTipoImpressao.Location = new System.Drawing.Point(191, 67);
+            this.lblNFeTipoImpressao.Margin = new System.Windows.Forms.Padding(3, 4, 3, 0);
+            this.lblNFeTipoImpressao.Name = "lblNFeTipoImpressao";
+            this.lblNFeTipoImpressao.Size = new System.Drawing.Size(113, 14);
+            this.lblNFeTipoImpressao.TabIndex = 33;
+            this.lblNFeTipoImpressao.Text = "Tipo Impressão NF-e";
+            // 
+            // cboNFeTipoImpressao
+            // 
+            this.cboNFeTipoImpressao.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboNFeTipoImpressao.FormattingEnabled = true;
+            this.cboNFeTipoImpressao.Location = new System.Drawing.Point(194, 85);
+            this.cboNFeTipoImpressao.Margin = new System.Windows.Forms.Padding(3, 4, 3, 3);
+            this.cboNFeTipoImpressao.Name = "cboNFeTipoImpressao";
+            this.cboNFeTipoImpressao.Size = new System.Drawing.Size(184, 22);
+            this.cboNFeTipoImpressao.TabIndex = 6;
+            // 
             // lblCscToken
             // 
             this.lblCscToken.AutoSize = true;
@@ -665,7 +719,7 @@
             this.txtJustificativaContingencia.Location = new System.Drawing.Point(9, 85);
             this.txtJustificativaContingencia.Margin = new System.Windows.Forms.Padding(3, 4, 3, 3);
             this.txtJustificativaContingencia.Name = "txtJustificativaContingencia";
-            this.txtJustificativaContingencia.Size = new System.Drawing.Size(369, 22);
+            this.txtJustificativaContingencia.Size = new System.Drawing.Size(179, 22);
             this.txtJustificativaContingencia.TabIndex = 6;
             // 
             // lblJustificativaContingencia
@@ -2252,6 +2306,280 @@
             this.ckbEnviarModoSincrono.Text = "Modo Síncrono";
             this.ckbEnviarModoSincrono.UseVisualStyleBackColor = true;
             // 
+            // tbpDanfe
+            // 
+            this.tbpDanfe.Controls.Add(this.lblDanfeAjuda);
+            this.tbpDanfe.Controls.Add(this.gpbDanfeBobina);
+            this.tbpDanfe.Controls.Add(this.gpbDanfeA4);
+            this.tbpDanfe.Controls.Add(this.gpbDanfeOrigem);
+            this.tbpDanfe.Location = new System.Drawing.Point(4, 23);
+            this.tbpDanfe.Name = "tbpDanfe";
+            this.tbpDanfe.Padding = new System.Windows.Forms.Padding(3);
+            this.tbpDanfe.Size = new System.Drawing.Size(1032, 526);
+            this.tbpDanfe.TabIndex = 4;
+            this.tbpDanfe.Text = "DANFE";
+            this.tbpDanfe.UseVisualStyleBackColor = true;
+            // 
+            // gpbDanfeOrigem
+            // 
+            this.gpbDanfeOrigem.Controls.Add(this.btnDanfeSelecionarXml);
+            this.gpbDanfeOrigem.Controls.Add(this.txtDanfeArquivoXml);
+            this.gpbDanfeOrigem.Controls.Add(this.rdbDanfeOrigemAbaXml);
+            this.gpbDanfeOrigem.Controls.Add(this.rdbDanfeOrigemArquivo);
+            this.gpbDanfeOrigem.Location = new System.Drawing.Point(6, 6);
+            this.gpbDanfeOrigem.Name = "gpbDanfeOrigem";
+            this.gpbDanfeOrigem.Size = new System.Drawing.Size(1020, 78);
+            this.gpbDanfeOrigem.TabIndex = 0;
+            this.gpbDanfeOrigem.TabStop = false;
+            this.gpbDanfeOrigem.Text = "Origem do XML";
+            // 
+            // rdbDanfeOrigemArquivo
+            // 
+            this.rdbDanfeOrigemArquivo.AutoSize = true;
+            this.rdbDanfeOrigemArquivo.Location = new System.Drawing.Point(9, 21);
+            this.rdbDanfeOrigemArquivo.Name = "rdbDanfeOrigemArquivo";
+            this.rdbDanfeOrigemArquivo.Size = new System.Drawing.Size(88, 18);
+            this.rdbDanfeOrigemArquivo.TabIndex = 0;
+            this.rdbDanfeOrigemArquivo.TabStop = true;
+            this.rdbDanfeOrigemArquivo.Text = "Arquivo XML";
+            this.rdbDanfeOrigemArquivo.UseVisualStyleBackColor = true;
+            this.rdbDanfeOrigemArquivo.CheckedChanged += new System.EventHandler(this.rdbDanfeOrigem_CheckedChanged);
+            // 
+            // rdbDanfeOrigemAbaXml
+            // 
+            this.rdbDanfeOrigemAbaXml.AutoSize = true;
+            this.rdbDanfeOrigemAbaXml.Location = new System.Drawing.Point(120, 21);
+            this.rdbDanfeOrigemAbaXml.Name = "rdbDanfeOrigemAbaXml";
+            this.rdbDanfeOrigemAbaXml.Size = new System.Drawing.Size(186, 18);
+            this.rdbDanfeOrigemAbaXml.TabIndex = 1;
+            this.rdbDanfeOrigemAbaXml.TabStop = true;
+            this.rdbDanfeOrigemAbaXml.Text = "Conteúdo da aba XML (Ações)";
+            this.rdbDanfeOrigemAbaXml.UseVisualStyleBackColor = true;
+            this.rdbDanfeOrigemAbaXml.CheckedChanged += new System.EventHandler(this.rdbDanfeOrigem_CheckedChanged);
+            // 
+            // txtDanfeArquivoXml
+            // 
+            this.txtDanfeArquivoXml.Location = new System.Drawing.Point(9, 45);
+            this.txtDanfeArquivoXml.Margin = new System.Windows.Forms.Padding(3, 4, 3, 3);
+            this.txtDanfeArquivoXml.Name = "txtDanfeArquivoXml";
+            this.txtDanfeArquivoXml.Size = new System.Drawing.Size(965, 22);
+            this.txtDanfeArquivoXml.TabIndex = 2;
+            // 
+            // btnDanfeSelecionarXml
+            // 
+            this.btnDanfeSelecionarXml.Location = new System.Drawing.Point(980, 44);
+            this.btnDanfeSelecionarXml.Name = "btnDanfeSelecionarXml";
+            this.btnDanfeSelecionarXml.Size = new System.Drawing.Size(34, 24);
+            this.btnDanfeSelecionarXml.TabIndex = 3;
+            this.btnDanfeSelecionarXml.Text = "...";
+            this.btnDanfeSelecionarXml.UseVisualStyleBackColor = true;
+            this.btnDanfeSelecionarXml.Click += new System.EventHandler(this.btnDanfeSelecionarXml_Click);
+            // 
+            // gpbDanfeA4
+            // 
+            this.gpbDanfeA4.Controls.Add(this.btnDanfeGerarA4);
+            this.gpbDanfeA4.Controls.Add(this.btnDanfeGerarEvento);
+            this.gpbDanfeA4.Controls.Add(this.lblDanfeA4Observacao);
+            this.gpbDanfeA4.Controls.Add(this.ckbDanfeUsarLeiauteAnterior);
+            this.gpbDanfeA4.Location = new System.Drawing.Point(6, 90);
+            this.gpbDanfeA4.Name = "gpbDanfeA4";
+            this.gpbDanfeA4.Size = new System.Drawing.Size(335, 150);
+            this.gpbDanfeA4.TabIndex = 1;
+            this.gpbDanfeA4.TabStop = false;
+            this.gpbDanfeA4.Text = "DANFE A4 (NF-e)";
+            // 
+            // ckbDanfeUsarLeiauteAnterior
+            // 
+            this.ckbDanfeUsarLeiauteAnterior.AutoSize = true;
+            this.ckbDanfeUsarLeiauteAnterior.Location = new System.Drawing.Point(9, 24);
+            this.ckbDanfeUsarLeiauteAnterior.Name = "ckbDanfeUsarLeiauteAnterior";
+            this.ckbDanfeUsarLeiauteAnterior.Size = new System.Drawing.Size(248, 18);
+            this.ckbDanfeUsarLeiauteAnterior.TabIndex = 0;
+            this.ckbDanfeUsarLeiauteAnterior.Text = "Usar leiaute anterior (pré NT 2026.010)";
+            this.ckbDanfeUsarLeiauteAnterior.UseVisualStyleBackColor = true;
+            // 
+            // lblDanfeA4Observacao
+            // 
+            this.lblDanfeA4Observacao.ForeColor = System.Drawing.SystemColors.GrayText;
+            this.lblDanfeA4Observacao.Location = new System.Drawing.Point(6, 50);
+            this.lblDanfeA4Observacao.Margin = new System.Windows.Forms.Padding(3, 4, 3, 0);
+            this.lblDanfeA4Observacao.Name = "lblDanfeA4Observacao";
+            this.lblDanfeA4Observacao.Size = new System.Drawing.Size(320, 42);
+            this.lblDanfeA4Observacao.TabIndex = 1;
+            this.lblDanfeA4Observacao.Text = "Retrato ou paisagem conforme o tpImp do XML (1 ou 2). O DANFE de evento usa o XML do evento (CC-e ou cancelamento).";
+            // 
+            // btnDanfeGerarEvento
+            // 
+            this.btnDanfeGerarEvento.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Bold);
+            this.btnDanfeGerarEvento.Location = new System.Drawing.Point(41, 100);
+            this.btnDanfeGerarEvento.Name = "btnDanfeGerarEvento";
+            this.btnDanfeGerarEvento.Size = new System.Drawing.Size(141, 38);
+            this.btnDanfeGerarEvento.TabIndex = 2;
+            this.btnDanfeGerarEvento.Text = "Gerar DANFE Evento";
+            this.btnDanfeGerarEvento.UseVisualStyleBackColor = true;
+            this.btnDanfeGerarEvento.Click += new System.EventHandler(this.btnDanfeGerarEvento_Click);
+            // 
+            // btnDanfeGerarA4
+            // 
+            this.btnDanfeGerarA4.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Bold);
+            this.btnDanfeGerarA4.Location = new System.Drawing.Point(188, 100);
+            this.btnDanfeGerarA4.Name = "btnDanfeGerarA4";
+            this.btnDanfeGerarA4.Size = new System.Drawing.Size(141, 38);
+            this.btnDanfeGerarA4.TabIndex = 3;
+            this.btnDanfeGerarA4.Text = "Gerar DANFE A4";
+            this.btnDanfeGerarA4.UseVisualStyleBackColor = true;
+            this.btnDanfeGerarA4.Click += new System.EventHandler(this.btnDanfeGerarA4_Click);
+            // 
+            // gpbDanfeBobina
+            // 
+            this.gpbDanfeBobina.Controls.Add(this.btnDanfeGerarBobina);
+            this.gpbDanfeBobina.Controls.Add(this.lblDanfeBobinaObservacao);
+            this.gpbDanfeBobina.Controls.Add(this.ckbDanfeBobinaExibirMensagemProtocolo);
+            this.gpbDanfeBobina.Controls.Add(this.ckbDanfeBobinaExibirDetalheItens);
+            this.gpbDanfeBobina.Controls.Add(this.ckbDanfeBobinaViaEstabelecimento);
+            this.gpbDanfeBobina.Controls.Add(this.btnDanfeSelecionarLogo);
+            this.gpbDanfeBobina.Controls.Add(this.txtDanfeBobinaLogo);
+            this.gpbDanfeBobina.Controls.Add(this.lblDanfeBobinaLogo);
+            this.gpbDanfeBobina.Controls.Add(this.cboDanfeBobinaPosicaoQrCode);
+            this.gpbDanfeBobina.Controls.Add(this.lblDanfeBobinaPosicaoQrCode);
+            this.gpbDanfeBobina.Controls.Add(this.cboDanfeBobinaLargura);
+            this.gpbDanfeBobina.Controls.Add(this.lblDanfeBobinaLargura);
+            this.gpbDanfeBobina.Location = new System.Drawing.Point(347, 90);
+            this.gpbDanfeBobina.Name = "gpbDanfeBobina";
+            this.gpbDanfeBobina.Size = new System.Drawing.Size(679, 150);
+            this.gpbDanfeBobina.TabIndex = 2;
+            this.gpbDanfeBobina.TabStop = false;
+            this.gpbDanfeBobina.Text = "DANFE em Bobina (NFC-e / Simplificado Tipo 2)";
+            // 
+            // lblDanfeBobinaLargura
+            // 
+            this.lblDanfeBobinaLargura.AutoSize = true;
+            this.lblDanfeBobinaLargura.Location = new System.Drawing.Point(6, 22);
+            this.lblDanfeBobinaLargura.Margin = new System.Windows.Forms.Padding(3, 4, 3, 0);
+            this.lblDanfeBobinaLargura.Name = "lblDanfeBobinaLargura";
+            this.lblDanfeBobinaLargura.Size = new System.Drawing.Size(47, 14);
+            this.lblDanfeBobinaLargura.TabIndex = 0;
+            this.lblDanfeBobinaLargura.Text = "Largura";
+            // 
+            // cboDanfeBobinaLargura
+            // 
+            this.cboDanfeBobinaLargura.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboDanfeBobinaLargura.FormattingEnabled = true;
+            this.cboDanfeBobinaLargura.Location = new System.Drawing.Point(9, 40);
+            this.cboDanfeBobinaLargura.Margin = new System.Windows.Forms.Padding(3, 4, 3, 3);
+            this.cboDanfeBobinaLargura.Name = "cboDanfeBobinaLargura";
+            this.cboDanfeBobinaLargura.Size = new System.Drawing.Size(110, 22);
+            this.cboDanfeBobinaLargura.TabIndex = 1;
+            // 
+            // lblDanfeBobinaPosicaoQrCode
+            // 
+            this.lblDanfeBobinaPosicaoQrCode.AutoSize = true;
+            this.lblDanfeBobinaPosicaoQrCode.Location = new System.Drawing.Point(122, 22);
+            this.lblDanfeBobinaPosicaoQrCode.Margin = new System.Windows.Forms.Padding(3, 4, 3, 0);
+            this.lblDanfeBobinaPosicaoQrCode.Name = "lblDanfeBobinaPosicaoQrCode";
+            this.lblDanfeBobinaPosicaoQrCode.Size = new System.Drawing.Size(113, 14);
+            this.lblDanfeBobinaPosicaoQrCode.TabIndex = 2;
+            this.lblDanfeBobinaPosicaoQrCode.Text = "Posição do QR Code";
+            // 
+            // cboDanfeBobinaPosicaoQrCode
+            // 
+            this.cboDanfeBobinaPosicaoQrCode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboDanfeBobinaPosicaoQrCode.FormattingEnabled = true;
+            this.cboDanfeBobinaPosicaoQrCode.Location = new System.Drawing.Point(125, 40);
+            this.cboDanfeBobinaPosicaoQrCode.Margin = new System.Windows.Forms.Padding(3, 4, 3, 3);
+            this.cboDanfeBobinaPosicaoQrCode.Name = "cboDanfeBobinaPosicaoQrCode";
+            this.cboDanfeBobinaPosicaoQrCode.Size = new System.Drawing.Size(130, 22);
+            this.cboDanfeBobinaPosicaoQrCode.TabIndex = 3;
+            // 
+            // lblDanfeBobinaLogo
+            // 
+            this.lblDanfeBobinaLogo.AutoSize = true;
+            this.lblDanfeBobinaLogo.Location = new System.Drawing.Point(258, 22);
+            this.lblDanfeBobinaLogo.Margin = new System.Windows.Forms.Padding(3, 4, 3, 0);
+            this.lblDanfeBobinaLogo.Name = "lblDanfeBobinaLogo";
+            this.lblDanfeBobinaLogo.Size = new System.Drawing.Size(150, 14);
+            this.lblDanfeBobinaLogo.TabIndex = 4;
+            this.lblDanfeBobinaLogo.Text = "Logotipo (JPEG, opcional)";
+            // 
+            // txtDanfeBobinaLogo
+            // 
+            this.txtDanfeBobinaLogo.Location = new System.Drawing.Point(261, 40);
+            this.txtDanfeBobinaLogo.Margin = new System.Windows.Forms.Padding(3, 4, 3, 3);
+            this.txtDanfeBobinaLogo.Name = "txtDanfeBobinaLogo";
+            this.txtDanfeBobinaLogo.Size = new System.Drawing.Size(372, 22);
+            this.txtDanfeBobinaLogo.TabIndex = 5;
+            // 
+            // btnDanfeSelecionarLogo
+            // 
+            this.btnDanfeSelecionarLogo.Location = new System.Drawing.Point(639, 39);
+            this.btnDanfeSelecionarLogo.Name = "btnDanfeSelecionarLogo";
+            this.btnDanfeSelecionarLogo.Size = new System.Drawing.Size(34, 24);
+            this.btnDanfeSelecionarLogo.TabIndex = 6;
+            this.btnDanfeSelecionarLogo.Text = "...";
+            this.btnDanfeSelecionarLogo.UseVisualStyleBackColor = true;
+            this.btnDanfeSelecionarLogo.Click += new System.EventHandler(this.btnDanfeSelecionarLogo_Click);
+            // 
+            // ckbDanfeBobinaViaEstabelecimento
+            // 
+            this.ckbDanfeBobinaViaEstabelecimento.AutoSize = true;
+            this.ckbDanfeBobinaViaEstabelecimento.Location = new System.Drawing.Point(9, 74);
+            this.ckbDanfeBobinaViaEstabelecimento.Name = "ckbDanfeBobinaViaEstabelecimento";
+            this.ckbDanfeBobinaViaEstabelecimento.Size = new System.Drawing.Size(155, 18);
+            this.ckbDanfeBobinaViaEstabelecimento.TabIndex = 7;
+            this.ckbDanfeBobinaViaEstabelecimento.Text = "Via do estabelecimento";
+            this.ckbDanfeBobinaViaEstabelecimento.UseVisualStyleBackColor = true;
+            // 
+            // ckbDanfeBobinaExibirDetalheItens
+            // 
+            this.ckbDanfeBobinaExibirDetalheItens.AutoSize = true;
+            this.ckbDanfeBobinaExibirDetalheItens.Location = new System.Drawing.Point(180, 74);
+            this.ckbDanfeBobinaExibirDetalheItens.Name = "ckbDanfeBobinaExibirDetalheItens";
+            this.ckbDanfeBobinaExibirDetalheItens.Size = new System.Drawing.Size(160, 18);
+            this.ckbDanfeBobinaExibirDetalheItens.TabIndex = 8;
+            this.ckbDanfeBobinaExibirDetalheItens.Text = "Exibir detalhe dos itens";
+            this.ckbDanfeBobinaExibirDetalheItens.UseVisualStyleBackColor = true;
+            // 
+            // ckbDanfeBobinaExibirMensagemProtocolo
+            // 
+            this.ckbDanfeBobinaExibirMensagemProtocolo.AutoSize = true;
+            this.ckbDanfeBobinaExibirMensagemProtocolo.Location = new System.Drawing.Point(360, 74);
+            this.ckbDanfeBobinaExibirMensagemProtocolo.Name = "ckbDanfeBobinaExibirMensagemProtocolo";
+            this.ckbDanfeBobinaExibirMensagemProtocolo.Size = new System.Drawing.Size(195, 18);
+            this.ckbDanfeBobinaExibirMensagemProtocolo.TabIndex = 9;
+            this.ckbDanfeBobinaExibirMensagemProtocolo.Text = "Exibir mensagem do protocolo";
+            this.ckbDanfeBobinaExibirMensagemProtocolo.UseVisualStyleBackColor = true;
+            // 
+            // lblDanfeBobinaObservacao
+            // 
+            this.lblDanfeBobinaObservacao.ForeColor = System.Drawing.SystemColors.GrayText;
+            this.lblDanfeBobinaObservacao.Location = new System.Drawing.Point(6, 102);
+            this.lblDanfeBobinaObservacao.Margin = new System.Windows.Forms.Padding(3, 4, 3, 0);
+            this.lblDanfeBobinaObservacao.Name = "lblDanfeBobinaObservacao";
+            this.lblDanfeBobinaObservacao.Size = new System.Drawing.Size(520, 42);
+            this.lblDanfeBobinaObservacao.TabIndex = 10;
+            this.lblDanfeBobinaObservacao.Text = "NF-e modelo 55 só com tpImp 6. Na bobina de 58 mm o QR Code fica sempre centralizado. O DANFE Simplificado Tipo 2 não tem versão resumida (sem detalhe dos itens).";
+            // 
+            // btnDanfeGerarBobina
+            // 
+            this.btnDanfeGerarBobina.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Bold);
+            this.btnDanfeGerarBobina.Location = new System.Drawing.Point(532, 100);
+            this.btnDanfeGerarBobina.Name = "btnDanfeGerarBobina";
+            this.btnDanfeGerarBobina.Size = new System.Drawing.Size(141, 38);
+            this.btnDanfeGerarBobina.TabIndex = 11;
+            this.btnDanfeGerarBobina.Text = "Gerar DANFE Bobina";
+            this.btnDanfeGerarBobina.UseVisualStyleBackColor = true;
+            this.btnDanfeGerarBobina.Click += new System.EventHandler(this.btnDanfeGerarBobina_Click);
+            // 
+            // lblDanfeAjuda
+            // 
+            this.lblDanfeAjuda.ForeColor = System.Drawing.SystemColors.GrayText;
+            this.lblDanfeAjuda.Location = new System.Drawing.Point(9, 252);
+            this.lblDanfeAjuda.Margin = new System.Windows.Forms.Padding(3, 4, 3, 0);
+            this.lblDanfeAjuda.Name = "lblDanfeAjuda";
+            this.lblDanfeAjuda.Size = new System.Drawing.Size(1014, 36);
+            this.lblDanfeAjuda.TabIndex = 3;
+            this.lblDanfeAjuda.Text = "Os PDFs são salvos no Diretório dos Arquivos (aba Identificação e Emitente) e as opções desta aba são gravadas com as demais configurações.\r\nPara testar o DANFE Simplificado Tipo 2, emita uma NF-e com Tipo Impressão NF-e = 6 (em Informações do Documento): a lib gera o QR Code v3 ao assinar.";
+            // 
             // frmPrincipal
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
@@ -2298,6 +2626,13 @@
             this.tbpEnvio.ResumeLayout(false);
             this.tbpSoap.ResumeLayout(false);
             this.tbpResultado.ResumeLayout(false);
+            this.tbpDanfe.ResumeLayout(false);
+            this.gpbDanfeOrigem.ResumeLayout(false);
+            this.gpbDanfeOrigem.PerformLayout();
+            this.gpbDanfeA4.ResumeLayout(false);
+            this.gpbDanfeA4.PerformLayout();
+            this.gpbDanfeBobina.ResumeLayout(false);
+            this.gpbDanfeBobina.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.txtEnvelopSoap)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtEnvio)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtResultado)).EndInit();
@@ -2482,5 +2817,32 @@
         private FastColoredTextBoxNS.FastColoredTextBox txtEnvio;
         private FastColoredTextBoxNS.FastColoredTextBox txtResultado;
         private System.Windows.Forms.CheckBox ckbEnviarModoSincrono;
+        private System.Windows.Forms.Label lblNFeTipoImpressao;
+        private System.Windows.Forms.ComboBox cboNFeTipoImpressao;
+        private System.Windows.Forms.TabPage tbpDanfe;
+        private System.Windows.Forms.GroupBox gpbDanfeOrigem;
+        private System.Windows.Forms.GroupBox gpbDanfeA4;
+        private System.Windows.Forms.GroupBox gpbDanfeBobina;
+        private System.Windows.Forms.Label lblDanfeAjuda;
+        private System.Windows.Forms.Button btnDanfeSelecionarXml;
+        private System.Windows.Forms.TextBox txtDanfeArquivoXml;
+        private System.Windows.Forms.RadioButton rdbDanfeOrigemAbaXml;
+        private System.Windows.Forms.RadioButton rdbDanfeOrigemArquivo;
+        private System.Windows.Forms.Button btnDanfeGerarA4;
+        private System.Windows.Forms.Button btnDanfeGerarEvento;
+        private System.Windows.Forms.Label lblDanfeA4Observacao;
+        private System.Windows.Forms.CheckBox ckbDanfeUsarLeiauteAnterior;
+        private System.Windows.Forms.Button btnDanfeGerarBobina;
+        private System.Windows.Forms.Label lblDanfeBobinaObservacao;
+        private System.Windows.Forms.CheckBox ckbDanfeBobinaExibirMensagemProtocolo;
+        private System.Windows.Forms.CheckBox ckbDanfeBobinaExibirDetalheItens;
+        private System.Windows.Forms.CheckBox ckbDanfeBobinaViaEstabelecimento;
+        private System.Windows.Forms.Button btnDanfeSelecionarLogo;
+        private System.Windows.Forms.TextBox txtDanfeBobinaLogo;
+        private System.Windows.Forms.Label lblDanfeBobinaLogo;
+        private System.Windows.Forms.ComboBox cboDanfeBobinaPosicaoQrCode;
+        private System.Windows.Forms.Label lblDanfeBobinaPosicaoQrCode;
+        private System.Windows.Forms.ComboBox cboDanfeBobinaLargura;
+        private System.Windows.Forms.Label lblDanfeBobinaLargura;
     }
 }

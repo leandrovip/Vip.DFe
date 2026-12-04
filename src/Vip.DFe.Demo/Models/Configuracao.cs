@@ -1,4 +1,5 @@
-﻿using Vip.DFe.NFe.Enum;
+﻿using Vip.DFe.Danfe.Enum;
+using Vip.DFe.NFe.Enum;
 using Vip.DFe.Shared.Enum;
 
 namespace Vip.DFe.Demo.Models
@@ -54,7 +55,22 @@ namespace Vip.DFe.Demo.Models
         public string IdToken { get; set; }
         public string CscToken { get; set; }
         public NFeVersaoQrCode NFCeVersaoQrCode { get; set; } = NFeVersaoQrCode.V2;
+        public TipoImpressao NFeTipoImpressao { get; set; } = TipoImpressao.NormalRetrato;
         public bool ConsumidorFinal { get; set; } = true;
+
+        #endregion
+
+        #region DANFE
+
+        public bool DanfeUsarXmlDaAba { get; set; }
+        public string DanfeArquivoXml { get; set; }
+        public bool DanfeUsarLeiauteAnterior { get; set; }
+        public LarguraBobina DanfeBobinaLargura { get; set; } = LarguraBobina.Mm80;
+        public PosicaoQrCode DanfeBobinaPosicaoQrCode { get; set; } = PosicaoQrCode.Lateral;
+        public bool DanfeBobinaViaEstabelecimento { get; set; }
+        public bool DanfeBobinaExibirDetalheItens { get; set; } = true;
+        public bool DanfeBobinaExibirMensagemProtocolo { get; set; } = true;
+        public string DanfeBobinaLogo { get; set; }
 
         #endregion
 

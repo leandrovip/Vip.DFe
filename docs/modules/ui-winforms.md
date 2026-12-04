@@ -32,6 +32,18 @@ Aplicação de demonstração/operação manual da biblioteca. Não faz parte do
 3. Montar NFe (emitente, destinatário, itens, pagamentos) — a tributação de cada item é **calculada** pelo `Vip.Fiscal` (`TributacaoDemoService`) e o formulário preenche as classes de imposto da própria lib (`NFeDetImposto`, `IbsCbs`, `NFeIbsCbsTot`).
 4. Executar funções da biblioteca: autorização, consulta, cancelamento, CCe, inutilização, status; operações SAT; geração de DANFE/evento.
 5. Visualizar XMLs de envio/retorno (via `FastColoredTextBox`).
+6. Testar os modelos de DANFE na aba **DANFE** (ver abaixo).
+
+## Aba DANFE e tipo de impressão
+
+- **Tipo Impressão NF-e** (grupo *Informações do Documento*, ao lado de *Versão QR Code*): `tpImp` da NF-e modelo 55 emitida pela Demo — 1 Retrato, 2 Paisagem ou 6 DANFE Simplificado Tipo 2 (a lib gera o QR Code v3 ao assinar). A NFC-e continua com `tpImp = 4`. Persistido em `Configuracao.NFeTipoImpressao`.
+- **Aba DANFE** (última aba do form principal):
+  - *Origem do XML*: arquivo XML (botão `...`) ou o conteúdo da aba XML em Ações.
+  - *DANFE A4 (NF-e)*: "Usar leiaute anterior (pré NT 2026.010)" (`DanfeViewModel.UsarLeiauteAnterior`), botões "Gerar DANFE A4" (`DanfeService`) e "Gerar DANFE Evento" (`DanfeEventoService`).
+  - *DANFE em Bobina (NFC-e / Simplificado Tipo 2)*: largura 80/58 mm, posição do QR Code, via do estabelecimento, detalhe dos itens, mensagem do protocolo e logotipo JPEG opcional; botão "Gerar DANFE Bobina" (`DanfeBobinaService`). NF-e modelo 55 sem `tpImp = 6` gera `VipException`, exibida em mensagem de aviso.
+  - As opções ficam em `Configuracao` (propriedades `Danfe*`) e o PDF é salvo no diretório dos arquivos (`danfe*.pdf`, `danfe-evento*.pdf`, `danfe-bobina*.pdf`).
+- As funções "10 - Gerar DANFE" e "11 - Gerar DANFE Evento" da aba Ações usam as mesmas rotinas (`GerarDanfe`/`GerarDanfeEvento` em `frmPrincipal.cs`), lendo o XML da aba XML ou do campo Parâmetro.
+- **QRCoder**: o projeto da lib usa `PackageReference`, que não é copiado para a Demo (packages.config); por isso a Demo referencia `QRCoder` 1.6.0 (`lib\net40`) no próprio `packages.config`/`.csproj`.
 
 ## Observações
 
