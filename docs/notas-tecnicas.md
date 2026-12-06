@@ -62,14 +62,36 @@
 | 110110 CC-e | **Implementado** | `NFeService.CartaCorrecao` |
 | 110111 Cancelamento | **Implementado** | `NFeService.Cancelar` |
 | 110112 Cancelamento por substituição (NFC-e) | **Implementado** | `NFeService.CancelarSubstituicao` (commit `3f43cf7`) |
-| EPEC | **Pendente** | Classe comentada (`NFeDetEvento.cs:101-120`). O enum declara EPEC como `110113`; o código usual do EPEC da NF-e é **110140** — conferir na NT antes de implementar |
-| 110130/110131 Comprovante de entrega | **Pendente** | NT 2021.001 |
-| 110150 Ator interessado | **Pendente** | Código a confirmar na NT |
-| 110192/110193 Insucesso na entrega | **Pendente** | NT 2023.005 |
-| 110750/110751 Conciliação financeira | **Pendente** | NT 2023.004; sem demanda no VipERP (2026-11-26). Schema `Evento_Econf_v1.00` em `referencias/schemas/` |
-| 2102xx Manifestação do destinatário | **Pendente** | NT 2020.001; exige Recepção de Evento do Ambiente Nacional |
-| Distribuição DF-e (`NFeDistribuicaoDFe`) | **Pendente** | Só endpoints (`NFeEnderecoCollection.cs:182, 356`); sem serviço nem schema `distDFeInt` |
-| Consulta Cadastro (`NfeConsultaCadastro`) | **Pendente** | Endpoints e `consCad_v2.00.xsd` existem; sem classe de serviço |
+| 110140 EPEC | **Adiado** (sem demanda) | Ver detalhes abaixo. Classe comentada (`NFeDetEvento.cs:101-120`); o enum declara `110113`, mas o código oficial é **110140** (NT 2014.001) |
+| 110130/110131 Comprovante de entrega | **Adiado** (sem demanda) | NT 2021.001 v1.01. Ver detalhes abaixo |
+| 110150 Ator interessado (transportador) | **Adiado** (sem demanda) | NT 2020.007 v1.20. Ver detalhes abaixo |
+| 110192/110193 Insucesso na entrega | **Pendente** | NT 2023.005 — issue #24 |
+| 110750/110751 Conciliação financeira | **Pendente** | NT 2023.004; sem demanda no VipERP (2026-11-26). Schema `Evento_Econf_v1.00` em `referencias/schemas/` — issue #25 |
+| 2102xx Manifestação do destinatário | **Pendente** | NT 2020.001 v1.60; exige Recepção de Evento do Ambiente Nacional — issue #21 |
+| Distribuição DF-e (`NFeDistribuicaoDFe`) | **Pendente** | NT 2014.002; só endpoints (`NFeEnderecoCollection.cs:182, 356`); schemas `PL_NFeDistDFe_104` no acervo — issue #21 |
+| Consulta Cadastro (`NfeConsultaCadastro`) | **Adiado** (sem demanda) | Endpoints e `consCad_v2.00.xsd` existem; sem classe de serviço. Ver detalhes abaixo |
+
+### Eventos e serviços adiados (decisão de 2026-12-05)
+
+Sem demanda no VipERP: ficaram sem issue e sem implementação. Retomar quando houver necessidade. Texto oficial e schemas em `referencias/`.
+
+- **EPEC (110140), Evento Prévio de Emissão em Contingência**: NT 2014.001 (v1.41).
+  - **O que é:** contingência para quando a SEFAZ do emitente está fora do ar. O emitente envia ao Ambiente Nacional um evento com dados resumidos da NF-e: destinatário (UF, CNPJ/CPF, IE), tipo de operação, `vNF`, `vICMS` e `vST`.
+  - **Depois de autorizado:** o DANFE é impresso em papel comum com `tpEmis = 4` e a mercadoria sai. Quando a SEFAZ voltar, a NF-e é transmitida com a mesma chave e os mesmos dados do EPEC (RV 2AB08-20/30).
+  - **Restrição:** contribuintes do PR e da PB não podem usar EPEC desde 05/10/2026 (Ajuste SINIEF 25/2026).
+  - **Alternativa já suportada pela lib:** SVC (SVC-AN/SVC-RS) via `tpEmis`.
+  - **Para implementar:** corrigir o enum para 110140, criar a classe do evento e a marcação de contingência no DANFE.
+- **Comprovante de entrega (110130) e cancelamento (110131)**: NT 2021.001 v1.01, em produção desde 22/06/2021.
+  - **O que é:** canhoto digital. O emitente registra a entrega com data/hora, documento e nome de quem recebeu, geolocalização (opcional) e o hash SHA-1 da imagem do comprovante (foto ou assinatura). O 110131 cancela um registro feito por engano.
+  - **Quem usa:** quando o próprio emitente faz a entrega, sem CT-e (com CT-e, quem registra é o transportador). Serve de prova em cobrança e disputas.
+- **Ator interessado: transportador (110150)**: NT 2020.007 v1.20, em produção desde 04/04/2022.
+  - **O que é:** autoriza depois da emissão um transportador a baixar o XML da NF-e no Ambiente Nacional, pela Distribuição DF-e, quando ele não constava em `transporta` nem em `autXML`.
+  - **Quem envia:** o emitente, o destinatário (frete por conta dele) ou o próprio transportador (redespacho/subcontratação). Depende da Distribuição DF-e (issue #21) para ter utilidade do lado do transportador.
+- **Consulta Cadastro (`NfeConsultaCadastro` 4.00, `consCad_v2.00`)**: MOC.
+  - **O que é:** serviço síncrono da SEFAZ de cada UF. Consulta por CNPJ, CPF ou IE e devolve a situação cadastral (habilitado/não habilitado), a IE, o regime de apuração, o CNAE e o endereço.
+  - **Utilidade:** validar o cliente antes de emitir (evita rejeição por IE inválida ou destinatário não habilitado) e preencher o cadastro no VipERP.
+  - **Para implementar:** só falta a classe de serviço (endpoints e XSD existem).
+  - **Hipótese a validar:** nem todas as UFs oferecem o serviço, e algumas só respondem a contribuintes da própria UF.
 
 ## Campos do XSD local ainda sem modelo (NT de origem a identificar)
 
