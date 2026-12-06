@@ -112,6 +112,6 @@ Enums comuns usados por NFe e SAT: `CodigoUF`, `TipoAmbiente`, `TipoEmissao`, `T
 
 ### Fatos confirmados (antes hipóteses)
 
-- **Distribuição DF-e / Consulta Cadastro**: existem apenas como endereço/enum (`NFeTipoServico.NFeDistribuicaoDFe`, `NFeTipoServico.NfeConsultaCadastro`, `NFeStatus.DistDFeInt`, entradas em `NFeEnderecoCollection`) e schemas em `schemas/`; **não há serviço implementado** (`NFeService` não expõe esses métodos).
+- **Distribuição DF-e**: implementada (`NFeService.DistribuicaoDFePor*`; modelos `NFeResumoNFe` e `NFeResumoEvento` em `0-Domain/NFe/Distribuicao/`). **Consulta Cadastro**: existe apenas como endereço/enum (`NFeTipoServico.NfeConsultaCadastro`, entradas em `NFeEnderecoCollection`) e schema em `schemas/`; **não há serviço implementado**.
 - **`3-Infra/Notification`**: não existe em disco e está excluído no csproj — resíduo de configuração.
 - **`NFeIndIntermed`, `NFeTpIntermedio`, `NFeIndProcesso` existem e têm usos distintos**: `NFeIde.IndIntermed` (indicador de intermediador), `NFeDetImportacao.TpIntermedio` (via de intermediação na importação) e `NFeProcRef.IndProc` (origem do processo referenciado) — não há sobreposição de finalidade.

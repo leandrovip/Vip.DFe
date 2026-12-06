@@ -25,9 +25,11 @@ Cada operação tem: `XxxServXxx` (serviço SOAP) + `XxxRequest`/`XxxResponse` (
 | `ServConsultaProtocolo` | `Consulta(chave)` | Situação da NFe pela chave |
 | `ServStatusServico` | `StatusServico()` | Status do serviço da SEFAZ |
 | `ServInutilizacao` | `Inutilizar(...)` | Inutilização de faixa de numeração |
-| `ServRecepcaoEvento` | `RecepcaoEvento(evento)` | Cancelamento, cancelamento por substituição e CCe |
+| `ServRecepcaoEvento` | `RecepcaoEvento(evento)` | Cancelamento, cancelamento por substituição, CCe e Manifestação do Destinatário (esta pelo Ambiente Nacional, `NFeServRecepcaoEvento.AmbienteNacional`) |
+| `ServDistribuicaoDFe` | `ConsultarPorUltimoNsu/PorNsu/PorChave` | Distribuição DF-e (Ambiente Nacional): `distDFeInt` 1.01, lote de `docZip` (GZip + Base64) lido em `NFeDocumentoDistribuido`; envelope SOAP **wrapped** (`nfeDistDFeInteresse`), limite de mensagem ampliado para 20 MB (`ConfigurarLimitesMensagem`); regras de NSU/1 h em `NFeDistribuicaoDFeResposta`; grava NF-e/evento completos em `Recebidos` |
 
-- Interfaces: `INFeAutorizacao`, `INFeRetAutorizacao`, `INFeConsultaProtocolo`, `INFeStatusServico`, `INFeInutilizacao`, `INFeRecepcaoEvento` (`1-Services/NFe/Interfaces`).
+- Interfaces: `INFeAutorizacao`, `INFeRetAutorizacao`, `INFeConsultaProtocolo`, `INFeStatusServico`, `INFeInutilizacao`, `INFeRecepcaoEvento`, `INFeDistribuicaoDFe` (`1-Services/NFe/Interfaces`).
+- `NFeServBase` tem um segundo construtor por URL explícita, usado pelos serviços do Ambiente Nacional (distribuição e recepção de evento da manifestação), porque a URL padrão só considera os endereços da autorizadora da UF.
 - Base comum: `NFeServBase`, `NFeResultBase`, `RequestBase`, `ResponseBase` (`ServBase/`).
 
 ## Configuração

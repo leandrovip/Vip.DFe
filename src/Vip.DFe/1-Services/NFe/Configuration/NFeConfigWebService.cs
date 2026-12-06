@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Vip.DFe.Exception;
 using Vip.DFe.Extensions;
 using Vip.DFe.NFe.Enum;
 using Vip.DFe.Shared.Enum;
@@ -48,6 +49,21 @@ namespace Vip.DFe.NFe.Configuration
                             x.Versao == Parent.Versao &&
                             x.Ambiente == Parent.Ambiente)
                 .ToList();
+        }
+
+        /// <summary>
+        ///     Retorna a URL de um serviço do Ambiente Nacional (autorizadora "AN"), independente da UF configurada
+        ///     e da contingência. Usa o modelo NF-e, a versão e o ambiente da configuração.
+        /// </summary>
+        internal string ObterUrlAmbienteNacional(NFeTipoServico tipo)
+        {
+            var endereco = NFeEnderecoCollection.listaEnderecos.FirstOrDefault(x => x.Autorizadora == "AN" &&
+                                                                                    x.Modelo == NFeModelo.NFe &&
+                                                                                    x.Versao == Parent.Versao &&
+                                                                                    x.Ambiente == Parent.Ambiente &&
+                                                                                    x.TipoServico == tipo);
+            if (endereco == null) throw new VipException($"Endereço do serviço {tipo} não encontrado no Ambiente Nacional para a versão {Parent.Versao} e ambiente {Parent.Ambiente}.");
+            return endereco.Url;
         }
 
         public string ObterUrlQrCode()

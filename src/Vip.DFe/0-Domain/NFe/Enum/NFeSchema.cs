@@ -12,6 +12,8 @@
         ConsReciNFe,
         EnvEventoCancNFe,
         EnvEventoCancSubst,
-        EnvCCe
+        EnvCCe,
+        DistDFeInt,
+        EnvConfRecebto
     }
 }

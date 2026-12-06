@@ -24,6 +24,21 @@
 - Endpoints: `NFeEnderecoCollection` (27 UFs + SVAN/SVRS/SVC, homologação e produção) por serviço × modelo × versão × ambiente. **Hipótese a validar**: efetividade de todas as URLs.
 - TLS: `NFeService` força `Tls11 | Tls12` globalmente durante a operação.
 
+### Distribuição DF-e e Manifestação do Destinatário (Ambiente Nacional)
+
+Guia completo de uso e boas práticas (consumo indevido, persistência do NSU, job de sincronização): [`GUIA-DISTRIBUICAO-DFE.md`](../GUIA-DISTRIBUICAO-DFE.md).
+
+Fluxo típico para o destinatário (issue #21):
+
+1. `DistribuicaoDFePorUltimoNsu(cnpj, ultNsu)` a partir do último NSU persistido pelo consumidor. Chegam resumos (`resNFe`) e eventos; repetir a partir do novo `UltNSU` enquanto `PossuiMaisDocumentos`.
+2. Com cStat 137, 656 ou `UltNSU` = `MaxNSU`, parar e só consultar de novo após `ProximaConsultaPermitida` (1 h; repetir antes reinicia o bloqueio).
+3. `ManifestarDestinatario(cnpj, chave, CienciaOperacao)`: o evento 210210 é assinado e enviado ao Recepção de Evento do Ambiente Nacional (`cOrgao` 91). A Ciência libera o download do XML completo.
+4. Nova consulta (respeitando a janela de 1 h) traz o `procNFe` da nota (`NFeDocumentoDistribuido.ObterNFe()`), gravado em `Recebidos`; também é possível consultar direto por `DistribuicaoDFePorChave`.
+5. Manifestação conclusiva: `ConfirmacaoOperacao`, `DesconhecimentoOperacao` ou `OperacaoNaoRealizada` (esta com justificativa).
+
+- A distribuição usa o envelope SOAP **wrapped** (`nfeDistDFeInteresse`/`nfeDadosMsg` e `nfeDistDFeInteresseResponse`/`nfeDistDFeInteresseResult`), diferente dos demais serviços (`RequestBase`/`ResponseBase`), e amplia os limites de mensagem do WCF (`ConfigurarLimitesMensagem`, 20 MB), porque o lote de 50 `docZip` estoura o padrão de 64 KB.
+- **Validado em homologação (2026-12-06):** o serviço aceita SOAP 1.2 com o envelope wrapped (consulta por último NSU, retorno 137). Manifestação ainda não testada na SEFAZ. URL de homologação **confirmada**: `hom1.nfe.fazenda.gov.br` (Distribuição e Recepção de Evento do AN); as URLs `hom.nfe…` foram desligadas em 23/05/2022 e respondem 404.
+
 ### SAT (DLL nativa)
 
 - Carregamento dinâmico da DLL (default `C:\SAT\sat.dll`), resolução de funções por nome com delegates `SatCdecl`/`SatStdCall` (duas calling conventions).

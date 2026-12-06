@@ -67,9 +67,15 @@ namespace Vip.DFe.NFe.Configuration
         public string ObterCaminhoInutilizado(string diretorioBackup = "") => ObterCaminho("Inutilizado", diretorioBackup: diretorioBackup);
 
         /// <summary>
+        ///     Retorna o caminho onde serão salvos os documentos recebidos pela Distribuição DF-e
+        ///     (<c>{Diretorio}\{CNPJ}\NFe\Recebidos\yyyyMM</c>). Sempre usa o modelo NF-e (55), mesmo com a configuração em NFC-e.
+        /// </summary>
+        public string ObterCaminhoRecebido(DateTime data, string diretorioBackup = "") => ObterCaminho("Recebidos", data, diretorioBackup, NFeModelo.NFe);
+
+        /// <summary>
         ///     Gera um caminho para salvar o arquivo desejado
         /// </summary>
-        private string ObterCaminho(string caminho, DateTime? data = null, string diretorioBackup = "")
+        private string ObterCaminho(string caminho, DateTime? data = null, string diretorioBackup = "", NFeModelo? modelo = null)
         {
             // Diretório - NFe/
             var pathDefault = $@"{AppDomain.CurrentDomain.BaseDirectory}\NFe";
@@ -87,7 +93,7 @@ namespace Vip.DFe.NFe.Configuration
             if (cnpj.IsNotNullOrEmpty()) diretorio = Path.Combine(diretorio, cnpj);
 
             // NFe/00000000000000/NFCe
-            var modeloDescricao = Parent.Modelo.GetDescription();
+            var modeloDescricao = (modelo ?? Parent.Modelo).GetDescription();
             if (modeloDescricao.IsNotNullOrEmpty()) diretorio = Path.Combine(diretorio, modeloDescricao);
 
             // NFe/00000000000000/NFCe/Enviado
@@ -143,6 +149,12 @@ namespace Vip.DFe.NFe.Configuration
                     break;
                 case NFeSchema.EnvCCe:
                     schemaPath = Path.Combine(diretorioSchema, "envCCe_v1.00.xsd");
+                    break;
+                case NFeSchema.DistDFeInt:
+                    schemaPath = Path.Combine(diretorioSchema, "distDFeInt_v1.01.xsd");
+                    break;
+                case NFeSchema.EnvConfRecebto:
+                    schemaPath = Path.Combine(diretorioSchema, "envConfRecebto_v1.00.xsd");
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(schema), schema, null);

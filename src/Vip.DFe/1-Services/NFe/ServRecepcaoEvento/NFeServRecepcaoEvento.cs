@@ -22,6 +22,21 @@ namespace Vip.DFe.NFe.ServRecepcaoEvento
             ArquivoResposta = "ret-eve";
         }
 
+        private NFeServRecepcaoEvento(NFeConfig config, string url, X509Certificate2 certificado) : base(config, url, certificado)
+        {
+            ArquivoEnvio = "env-eve";
+            ArquivoResposta = "ret-eve";
+        }
+
+        /// <summary>
+        ///     Cria o serviço de recepção de evento do Ambiente Nacional (cOrgao 91), independente da UF configurada.
+        ///     Usado pelos eventos da Manifestação do Destinatário.
+        /// </summary>
+        public static NFeServRecepcaoEvento AmbienteNacional(NFeConfig config, X509Certificate2 certificado)
+        {
+            return new NFeServRecepcaoEvento(config, config.Webservices.ObterUrlAmbienteNacional(NFeTipoServico.RecepcaoEvento), certificado);
+        }
+
         #endregion
 
         #region Methods
@@ -40,6 +55,12 @@ namespace Vip.DFe.NFe.ServRecepcaoEvento
                         break;
                     case NFeTipoEvento.CartaCorrecao:
                         Schema = NFeSchema.EnvCCe;
+                        break;
+                    case NFeTipoEvento.ConfirmacaoOperacao:
+                    case NFeTipoEvento.CienciaOperacao:
+                    case NFeTipoEvento.DesconhecimentoOperacao:
+                    case NFeTipoEvento.OperacaoNaoRealizada:
+                        Schema = NFeSchema.EnvConfRecebto;
                         break;
                     default:
                         throw new ArgumentOutOfRangeException("O evento informado é desconhecido ou não está implementado");

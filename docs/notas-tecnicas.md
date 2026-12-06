@@ -24,7 +24,8 @@
 | 2016.002 (v1.61) | Leiaute 4.00 (FCP, `pag`/`detPag`, `rastro`, `cBenef`, `indEscala`/`CNPJFab`) | **Implementado** | `NFeDetProduto.cs` (`indEscala`, `CNPJFab`, `cBenef`, `rastro`), `NFeIcmsTot.cs` (`vFCP`, `vFCPST`, `vFCPUFDest`), `NFePagamento.cs` |
 | 2018.005 (v1.52) | Responsável técnico (`infRespTec`, CSRT) | **Implementado** | `infNFe.cs:224` (`infRespTec`) |
 | 2019.001 (v1.62) | Regras de validação | **N/A** | Só regras SEFAZ |
-| 2020.001 (v1.50) | Manifestação do destinatário (eventos 2102xx) | **Pendente** | Sem eventos 210200/210210/210220/210240 nem serviço de recepção no Ambiente Nacional |
+| 2020.001 (v1.60) | Manifestação do destinatário (eventos 2102xx) | **Implementado** | `NFeService.ManifestarDestinatario` (`NFeService.cs`), enum `NFeTipoManifestacao`, `NFeTipoEvento` 210200/210210/210220/210240, envio ao Recepção de Evento do Ambiente Nacional (`NFeServRecepcaoEvento.AmbienteNacional`, cOrgao 91). Schema `envConfRecebto_v1.00` (pacote `Evento_ManifestaDest_PL_v1.01`). **Hipótese a validar:** adaptação alfanumérica (CNPJ/chave/Id) dos schemas, feita à mão porque não há pacote oficial alfanumérico |
+| 2014.002 (v1.40) | Web Service NFeDistribuicaoDFe (Distribuição DF-e) | **Implementado** | `NFeService.DistribuicaoDFePorUltimoNsu/PorNsu/PorChave` (`1-Services/NFe/ServDistribuicaoDFe/`), `distDFeInt` 1.01, endpoint do Ambiente Nacional independente da UF. URL de homologação do AN corrigida para `hom1.nfe.fazenda.gov.br` (Distribuição e Recepção de Evento; as `hom.nfe…` foram desligadas em 23/05/2022 e davam 404). Validado em homologação em 2026-12-06 (consulta por último NSU com SOAP 1.2 e envelope wrapped, retorno cStat 137). Manifestação ainda não testada na SEFAZ |
 | 2020.005 (v1.20) | Regras de validação | **N/A** | — |
 | 2020.006 (v1.30) | Intermediador (`indIntermed` B25c, `infIntermed` YB01) | **Implementado** | `NFeIde.cs:182`, `infNFe.cs:194` |
 | 2020.007 (v1.01) | Evento de informação do transportador | **Pendente** | Evento não modelado (código do evento a confirmar na NT) |
@@ -67,8 +68,8 @@
 | 110150 Ator interessado (transportador) | **Adiado** (sem demanda) | NT 2020.007 v1.20. Ver detalhes abaixo |
 | 110192/110193 Insucesso na entrega | **Pendente** | NT 2023.005 — issue #24 |
 | 110750/110751 Conciliação financeira | **Pendente** | NT 2023.004; sem demanda no VipERP (2026-11-26). Schema `Evento_Econf_v1.00` em `referencias/schemas/` — issue #25 |
-| 2102xx Manifestação do destinatário | **Pendente** | NT 2020.001 v1.60; exige Recepção de Evento do Ambiente Nacional — issue #21 |
-| Distribuição DF-e (`NFeDistribuicaoDFe`) | **Pendente** | NT 2014.002; só endpoints (`NFeEnderecoCollection.cs:182, 356`); schemas `PL_NFeDistDFe_104` no acervo — issue #21 |
+| 2102xx Manifestação do destinatário | **Implementado** | `NFeService.ManifestarDestinatario` (NT 2020.001 v1.60), via Recepção de Evento do Ambiente Nacional — issue #21 |
+| Distribuição DF-e (`NFeDistribuicaoDFe`) | **Implementado** | `NFeService.DistribuicaoDFePorUltimoNsu/PorNsu/PorChave` (NT 2014.002 v1.40); schemas `PL_NFeDistDFe_104` copiados para `schemas/` — issue #21. Persistir o `ultNSU` é responsabilidade de quem consome a lib |
 | Consulta Cadastro (`NfeConsultaCadastro`) | **Adiado** (sem demanda) | Endpoints e `consCad_v2.00.xsd` existem; sem classe de serviço. Ver detalhes abaixo |
 
 ### Eventos e serviços adiados (decisão de 2026-12-05)
@@ -120,8 +121,11 @@ O `leiauteNFe_v4.00.xsd` local já contém estes elementos, mas o domínio não.
 | 2026-11-24 | `42b41fc` | `dPrevEntrega` como `DateTime?` (TData) |
 | a commitar | a commitar | NT 2026.003 / 2026.002 – QR Code v3 (`infNFeSupl`) na NF-e mod. 55 com `tpImp=6` |
 | a commitar | a commitar | NT 2026.003 e Manual do DANFE NFC-e v6.0 – DANFE NFC-e e DANFE Simplificado Tipo 2 em PDF bobina (`DanfeBobinaService`, dependência QRCoder 1.6.0) |
+| a commitar | a commitar | Issue #21 – Distribuição DF-e (NT 2014.002 v1.40) e Manifestação do Destinatário (NT 2020.001 v1.60) |
 
 ## Pacote de schemas
+
+**Distribuição DF-e e Manifestação do Destinatário (issue #21):** copiados do acervo para `schemas/`: `distDFeInt`, `retDistDFeInt`, `resNFe`, `resEvento` e `tiposDistDFe` (v1.01, pacote `PL_NFeDistDFe_104`, já alfanuméricos), e `envConfRecebto`, `retEnvConfRecebto`, `procConfRecebtoNFe`, `confRecebto`, `leiauteConfRecebto` e `e210200/e210210/e210220/e210240` (v1.00, pacote `Evento_ManifestaDest_PL_v1.01`). O `tiposBasico_v1.03` e o `xmldsig` locais foram mantidos (superconjunto alfanumérico). **Hipótese a validar:** no `leiauteConfRecebto` o `Id` do evento foi adaptado à mão para `ID[0-9]{12}[0-9A-Z]{12}[0-9]{28}` e o `TCOrgaoIBGE` do pacote foi comentado (já existe no `tiposBasico_v1.03` local), com comentários `Vip.DFe:`, como nos leiautes de CC-e e cancelamento; não há pacote oficial alfanumérico da manifestação. **Quem consome a lib precisa distribuir esses XSD** no `Arquivos.DiretorioSchemas` (o NuGet não leva os XSD).
 
 `schemas/leiauteNFe_v4.00.xsd` e `schemas/DFeTiposBasicos_v1.00.xsd` são cópias do **PL_010h v1.03** (antes eram do PL_010e v1.02). Com isso o XSD local já contém as tags das NTs 2026.005, 2026.006 (`gPgtoVinc`, não modelado no domínio) e 2026.008, e `emit/IE` opcional (NT 2026.007; o domínio ainda exige IE). Confirmado no Portal Nacional (2026-11-26): o **PL_010h v1.03** (13/11/2026) cobre as NTs 2026.005 v1.00, 2026.006 v1.00 e 2026.008 v1.01; o PL_010f v1.04 cobre a 2026.007. A NT 2025.002 v1.60 (04/12/2026) ainda não tem pacote de schema (nenhum pacote novo no portal em 2026-12-04). Lista completa em [`cronograma-nt.md`](cronograma-nt.md#pacotes-de-schema-publicados).
 

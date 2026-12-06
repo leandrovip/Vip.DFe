@@ -74,7 +74,9 @@ namespace Vip.DFe.Helpers
 
             if (arquivoXml.IsNullOrEmpty() || !File.Exists(schema))
             {
-                errorList.Add("Arquivo Xml inválido ou Schema não encontrado.");
+                errorList.Add(arquivoXml.IsNullOrEmpty()
+                    ? "Arquivo Xml inválido ou Schema não encontrado."
+                    : $"Schema não encontrado: {schema}. Verifique Configuracoes.Arquivos.DiretorioSchemas.");
                 erros = errorList.ToArray();
                 avisos = avisosList.ToArray();
                 return false;

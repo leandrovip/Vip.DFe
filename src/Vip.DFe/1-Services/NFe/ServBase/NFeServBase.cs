@@ -17,6 +17,12 @@ namespace Vip.DFe.NFe.ServBase
         protected NFeServBase(NFeConfig config, NFeTipoServico service, X509Certificate2 certificado = null) :
             base(config, ObterUrl(config, service), certificado) { }
 
+        /// <summary>
+        ///     Construtor com URL explícita (serviços do Ambiente Nacional, independentes da UF configurada).
+        /// </summary>
+        protected NFeServBase(NFeConfig config, string url, X509Certificate2 certificado = null) :
+            base(config, url, certificado) { }
+
         #endregion Constructors
 
         #region Propriedades

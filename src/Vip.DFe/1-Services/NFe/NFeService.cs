@@ -15,10 +15,12 @@ using Vip.DFe.NFe.NotaFiscal;
 using Vip.DFe.NFe.Protocolo;
 using Vip.DFe.NFe.ServAutorizacao;
 using Vip.DFe.NFe.ServConsultaProtocolo;
+using Vip.DFe.NFe.ServDistribuicaoDFe;
 using Vip.DFe.NFe.ServInutilizacao;
 using Vip.DFe.NFe.ServRecepcaoEvento;
 using Vip.DFe.NFe.ServRetAutorizacao;
 using Vip.DFe.NFe.ServStatusServico;
+using Vip.DFe.Shared.Enum;
 
 namespace Vip.DFe.NFe
 {
@@ -318,6 +320,86 @@ namespace Vip.DFe.NFe
         }
 
         /// <summary>
+        ///     Distribuição DF-e: consulta os documentos de interesse do CNPJ/CPF a partir do último NSU recebido (distNSU).
+        ///     <para>
+        ///         Retorna até 50 documentos por consulta. Continue a partir do <c>UltNSU</c> da resposta enquanto
+        ///         <see cref="ServDistribuicaoDFe.NFeDistribuicaoDFeResposta.PossuiMaisDocumentos" />; com cStat 137, 656 ou
+        ///         último NSU igual ao maior NSU, aguarde 1 hora (
+        ///         <see cref="ServDistribuicaoDFe.NFeDistribuicaoDFeResposta.ProximaConsultaPermitida" />).
+        ///         Persistir o último NSU é responsabilidade do chamador.
+        ///     </para>
+        /// </summary>
+        /// <param name="cnpjCpf">CNPJ ou CPF do interessado (vazio usa o CNPJ da configuração).</param>
+        /// <param name="ultimoNsu">Último NSU recebido (vazio ou 0 para consultar desde o início, limitado aos últimos 90 dias).</param>
+        public NFeDistribuicaoDFeResposta DistribuicaoDFePorUltimoNsu(string cnpjCpf, string ultimoNsu)
+        {
+            cnpjCpf = ObterDocumentoInteressado(cnpjCpf);
+            ultimoNsu = ultimoNsu.TrimVip();
+            if (ultimoNsu.IsNullOrEmpty()) ultimoNsu = "0";
+            Guard.Against<ArgumentException>(!ValidarNsu(ultimoNsu), "ERRO: O último NSU deve ser numérico, com até 15 dígitos");
+
+            return Executar(NFeStatus.DistDFeInt, certificado =>
+            {
+                using var service = new NFeServDistribuicaoDFe(Configuracoes, certificado);
+                return service.ConsultarPorUltimoNsu(cnpjCpf, ultimoNsu);
+            });
+        }
+
+        /// <summary>
+        ///     Distribuição DF-e: consulta um documento por NSU específico (consNSU), usado para fechar lacunas de NSU.
+        /// </summary>
+        /// <param name="cnpjCpf">CNPJ ou CPF do interessado (vazio usa o CNPJ da configuração).</param>
+        /// <param name="nsu">NSU a consultar.</param>
+        public NFeDistribuicaoDFeResposta DistribuicaoDFePorNsu(string cnpjCpf, string nsu)
+        {
+            cnpjCpf = ObterDocumentoInteressado(cnpjCpf);
+            nsu = nsu.TrimVip();
+            Guard.Against<ArgumentNullException>(nsu.IsNullOrEmpty(), "ERRO: Informe o NSU");
+            Guard.Against<ArgumentException>(!ValidarNsu(nsu), "ERRO: O NSU deve ser numérico, com até 15 dígitos");
+
+            return Executar(NFeStatus.DistDFeInt, certificado =>
+            {
+                using var service = new NFeServDistribuicaoDFe(Configuracoes, certificado);
+                return service.ConsultarPorNsu(cnpjCpf, nsu);
+            });
+        }
+
+        /// <summary>
+        ///     Distribuição DF-e: consulta uma NF-e pela chave de acesso (consChNFe).
+        /// </summary>
+        /// <param name="cnpjCpf">CNPJ ou CPF do interessado (vazio usa o CNPJ da configuração).</param>
+        /// <param name="chave">Chave de acesso da NF-e.</param>
+        public NFeDistribuicaoDFeResposta DistribuicaoDFePorChave(string cnpjCpf, string chave)
+        {
+            cnpjCpf = ObterDocumentoInteressado(cnpjCpf);
+            chave = chave.SomenteAlfanumerico().ToUpper();
+            Guard.Against<ArgumentNullException>(chave.IsNullOrEmpty(), "ERRO: Informe a Chave");
+            Guard.Against<ArgumentException>(!ChaveDFe.Validar(chave), "ERRO: Chave de acesso inválida");
+
+            return Executar(NFeStatus.DistDFeInt, certificado =>
+            {
+                using var service = new NFeServDistribuicaoDFe(Configuracoes, certificado);
+                return service.ConsultarPorChave(cnpjCpf, chave);
+            });
+        }
+
+        /// <summary>
+        ///     Manifestação do Destinatário (NT 2020.001): envia o evento ao Ambiente Nacional (cOrgao 91).
+        /// </summary>
+        /// <param name="cnpjCpf">CNPJ ou CPF do destinatário (vazio usa o CNPJ da configuração).</param>
+        /// <param name="chave">Chave de acesso da NF-e.</param>
+        /// <param name="tipo">Tipo da manifestação.</param>
+        /// <param name="justificativa">
+        ///     Obrigatória em <see cref="NFeTipoManifestacao.OperacaoNaoRealizada" /> e opcional em
+        ///     <see cref="NFeTipoManifestacao.DesconhecimentoOperacao" />, com 15 a 255 caracteres; ignorada nos demais tipos.
+        /// </param>
+        /// <param name="sequencialEvento">Sequencial do evento (1 a 99).</param>
+        public NFeRecepcaoEventoResposta ManifestarDestinatario(string cnpjCpf, string chave, NFeTipoManifestacao tipo, string justificativa = null, int sequencialEvento = 1)
+        {
+            return RecepcaoEvento(CriarEventoManifestacao(cnpjCpf, chave, tipo, justificativa, sequencialEvento));
+        }
+
+        /// <summary>
         ///     Assina os documentos adicionados na biblioteca
         /// </summary>
         /// <returns>VipException - Caso haja validações</returns>
@@ -386,6 +468,94 @@ namespace Vip.DFe.NFe
         }
 
         /// <summary>
+        ///     CNPJ/CPF informado ou, se vazio, o CNPJ da configuração.
+        /// </summary>
+        private string ObterDocumentoInteressado(string cnpjCpf)
+        {
+            cnpjCpf = cnpjCpf.SomenteAlfanumerico().ToUpper();
+            if (cnpjCpf.IsNullOrEmpty()) cnpjCpf = Configuracoes.CNPJ.SomenteAlfanumerico().ToUpper();
+
+            Guard.Against<ArgumentException>(cnpjCpf.IsNullOrEmpty(), "ERRO: Informe o CNPJ ou CPF");
+            Guard.Against<ArgumentException>(cnpjCpf.Length != 11 && cnpjCpf.Length != 14, "ERRO: CNPJ deve ter 14 caracteres ou CPF 11 dígitos");
+            return cnpjCpf;
+        }
+
+        private static bool ValidarNsu(string nsu)
+        {
+            return nsu.Length >= 1 && nsu.Length <= 15 && nsu.All(char.IsDigit);
+        }
+
+        /// <summary>
+        ///     Monta o evento de Manifestação do Destinatário (210200, 210210, 210220 e 210240).
+        /// </summary>
+        internal NFeEvento CriarEventoManifestacao(string cnpjCpf, string chave, NFeTipoManifestacao tipo, string justificativa, int sequencialEvento)
+        {
+            #region Validação
+
+            cnpjCpf = ObterDocumentoInteressado(cnpjCpf);
+            chave = chave.SomenteAlfanumerico().ToUpper();
+            justificativa = justificativa.TrimVip();
+
+            Guard.Against<ArgumentNullException>(chave.IsNullOrEmpty(), "ERRO: Informe a Chave");
+            Guard.Against<ArgumentException>(!ChaveDFe.Validar(chave), "ERRO: Chave de acesso inválida");
+            Guard.Against<ArgumentException>(sequencialEvento < 1 || sequencialEvento > 99, "ERRO: O sequencial do evento deve estar entre 1 e 99");
+
+            NFeTipoEvento tipoEvento;
+            string descricao;
+            switch (tipo)
+            {
+                case NFeTipoManifestacao.ConfirmacaoOperacao:
+                    tipoEvento = NFeTipoEvento.ConfirmacaoOperacao;
+                    descricao = DFeConstantes.ConfirmacaoOperacao;
+                    break;
+                case NFeTipoManifestacao.CienciaOperacao:
+                    tipoEvento = NFeTipoEvento.CienciaOperacao;
+                    descricao = DFeConstantes.CienciaOperacao;
+                    break;
+                case NFeTipoManifestacao.DesconhecimentoOperacao:
+                    tipoEvento = NFeTipoEvento.DesconhecimentoOperacao;
+                    descricao = DFeConstantes.DesconhecimentoOperacao;
+                    break;
+                case NFeTipoManifestacao.OperacaoNaoRealizada:
+                    tipoEvento = NFeTipoEvento.OperacaoNaoRealizada;
+                    descricao = DFeConstantes.OperacaoNaoRealizada;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(tipo), tipo, "ERRO: Tipo de manifestação desconhecido");
+            }
+
+            // Justificativa: obrigatória na operação não realizada, opcional no desconhecimento e ignorada nos demais.
+            var usaJustificativa = tipo == NFeTipoManifestacao.OperacaoNaoRealizada || (tipo == NFeTipoManifestacao.DesconhecimentoOperacao && justificativa.IsNotNullOrEmpty());
+            Guard.Against<ArgumentNullException>(tipo == NFeTipoManifestacao.OperacaoNaoRealizada && justificativa.IsNullOrEmpty(), "ERRO: Informe a justificativa da operação não realizada");
+            Guard.Against<ArgumentException>(usaJustificativa && justificativa.Length < 15, "ERRO: Justificativa deve ter mais de 15 caracteres");
+            Guard.Against<ArgumentException>(usaJustificativa && justificativa.Length > 255, "ERRO: Justificativa deve ter menos de 255 caracteres");
+
+            #endregion
+
+            return new NFeEvento
+            {
+                Versao = NFeVersao.v100,
+                InfEvento = new NFeInfEvento
+                {
+                    COrgao = CodigoUF.AN,
+                    TpAmb = Configuracoes.Ambiente,
+                    Documento = cnpjCpf,
+                    Chave = chave,
+                    DhEvento = DateTimeOffset.Now,
+                    TpEvento = tipoEvento,
+                    NSeqEvento = sequencialEvento,
+                    VerEvento = NFeVersao.v100,
+                    DetEvento = new NFeDetEvento
+                    {
+                        Versao = NFeVersao.v100,
+                        DescEvento = descricao,
+                        XJust = usaJustificativa ? justificativa : null
+                    }
+                }
+            };
+        }
+
+        /// <summary>
         ///     Metodo para enviar eventos da NFe.
         /// </summary>
         private NFeRecepcaoEventoResposta RecepcaoEvento(NFeEvento evento)
@@ -404,11 +574,20 @@ namespace Vip.DFe.NFe
                 case NFeTipoEvento.CartaCorrecao:
                     status = NFeStatus.CCe;
                     break;
+                case NFeTipoEvento.ConfirmacaoOperacao:
+                case NFeTipoEvento.CienciaOperacao:
+                case NFeTipoEvento.DesconhecimentoOperacao:
+                case NFeTipoEvento.OperacaoNaoRealizada:
+                    status = NFeStatus.Evento;
+                    break;
             }
+
+            // Eventos do Ambiente Nacional (cOrgao 91, ex.: Manifestação do Destinatário) não dependem da UF configurada.
+            var ambienteNacional = evento.InfEvento.COrgao == CodigoUF.AN;
 
             var recepcaoEventoResposta = Executar(status, certificado =>
             {
-                using var service = new NFeServRecepcaoEvento(Configuracoes, certificado);
+                using var service = ambienteNacional ? NFeServRecepcaoEvento.AmbienteNacional(Configuracoes, certificado) : new NFeServRecepcaoEvento(Configuracoes, certificado);
                 return service.RecepcaoEvento(evento);
             });
 

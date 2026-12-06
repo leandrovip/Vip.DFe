@@ -24,6 +24,11 @@ Aplicação de demonstração/operação manual da biblioteca. Não faz parte do
 | `Helpers/CertificadoHelper.cs` | Seleção/tratamento de certificado digital (repositório Windows/arquivo) |
 | `Helpers/ControlExtensions.cs`, `Helpers/EnumHelper.cs`, `Extensions/*` | Suporte a UI (bindings, combobox por enum, máscaras) |
 | `Enums/FuncaoServico.cs` | Enum usado no form para selecionar a função a executar |
+| `Services/NFeServiceFactory.cs` | `NFeServiceFactory.Criar(Configuracao)`: monta o `NFeService` (configurações, certificado, arquivos e `Webservices.Configurar()`). Usado pelo `frmPrincipal.ObterServico()` e pelo serviço da Distribuição |
+| `frmDistribuicaoDFe.cs` / `.Designer.cs` / `.resx` | Tela de Distribuição DF-e e Manifestação do Destinatário (ver abaixo) |
+| `Services/DistribuicaoDemoService.cs` | Lógica da tela de Distribuição: chamadas à lib, laço por último NSU, janela de 1 hora, merge dos documentos e persistência do estado |
+| `Services/ResultadoConsultaDistribuicao.cs` | Resumo de uma rodada de consultas (quantidade de consultas e documentos, cStat/xMotivo, interrompida, deve aguardar) |
+| `Models/EstadoDistribuicao.cs`, `Models/DocumentoDistribuidoLinha.cs` | Estado persistido por CNPJ/ambiente e linha do grid de documentos recebidos |
 
 ## Operação típica na UI
 
@@ -45,8 +50,26 @@ Aplicação de demonstração/operação manual da biblioteca. Não faz parte do
 - As funções "10 - Gerar DANFE" e "11 - Gerar DANFE Evento" da aba Ações usam as mesmas rotinas (`GerarDanfe`/`GerarDanfeEvento` em `frmPrincipal.cs`), lendo o XML da aba XML ou do campo Parâmetro.
 - **QRCoder**: o projeto da lib usa `PackageReference`, que não é copiado para a Demo (packages.config); por isso a Demo referencia `QRCoder` 1.6.0 (`lib\net40`) no próprio `packages.config`/`.csproj`.
 
+## Distribuição DF-e e Manifestação do Destinatário
+
+- **Abertura**: botão "Distribuição DF-e / Manifestação..." na aba **Ações**, ao lado de "Executar". Ele exige certificado e CNPJ do emitente, salva a configuração e abre `frmDistribuicaoDFe` (modal). O construtor recebe a `Configuracao`, não o form principal.
+- **Tela** (redimensionável, mínimo 1000x640):
+  - *Consulta*: CNPJ/CPF do interessado (padrão: CNPJ do emitente), ambiente (somente leitura), último NSU (editável; 0 recomeça, limitado pela SEFAZ aos últimos 90 dias), maior NSU e o modo da consulta: **Último NSU** (`DistribuicaoDFePorUltimoNsu`), **NSU específico** (`DistribuicaoDFePorNsu`) ou **Chave de acesso** (`DistribuicaoDFePorChave`). Botões [Consultar], [Consultar até o fim] e [Parar]. Uma faixa mostra "Consulta liberada" ou "Próxima consulta permitida: dd/MM HH:mm", e o cStat/xMotivo da última resposta.
+  - *Grid*: documentos recebidos (NSU sem zeros à esquerda, tipo, emitente, CNPJ/CPF, chave, emissão, valor, situação e última manifestação). A coluna Situação usa cor: laranja para resumo aguardando manifestação, verde para XML completo, vermelho para cancelada/denegada/erro; eventos ficam em cinza.
+  - *Manifestação do destinatário*: [Ciência], [Confirmar operação], [Desconhecer] e [Operação não realizada] (`ManifestarDestinatario`), habilitados só para resumo ou NF-e completa com chave. A justificativa (15 a 255 caracteres) é obrigatória em Operação não realizada e opcional em Desconhecer; a tela valida antes de enviar e pede confirmação nas manifestações conclusivas. [Salvar XML...] grava o XML original da linha (sem formatação, preservando a assinatura) e [Abrir pasta Recebidos] abre `Arquivos.ObterCaminhoRecebido` (seleciona o arquivo quando a lib o gravou).
+  - *Abas XML*: Documento (XML da linha selecionada), Envio, Retorno, SOAP e Erro.
+- **Comportamento**:
+  - As chamadas rodam em `Task.Run`, com um `NFeService` novo por operação (`NFeServiceFactory`). A tela fica bloqueada durante a chamada, porque a lib altera o `ServicePointManager` global; só [Parar] continua ativo no laço. O form não fecha com chamada em andamento.
+  - "Consultar até o fim" repete a consulta por último NSU enquanto `PossuiMaisDocumentos`, com pausa de 1 s entre as voltas e limite de 200 voltas. [Parar] interrompe depois da volta em andamento.
+  - Janela de 1 hora (NT 2014.002): quando a resposta tem `DeveAguardar` (137, 656 ou último NSU igual ao maior), a Demo grava `ProximaConsultaPermitida = agora + 1 h` e recusa nova consulta por último NSU até lá. Um timer de 30 s atualiza a faixa e os botões. As consultas por NSU e por chave continuam liberadas, exceto após 656.
+  - Merge por chave: a NF-e completa substitui o resumo da mesma chave e mantém a manifestação já feita; um resumo que chega depois não rebaixa a NF-e completa. Eventos são únicos por chave, tipo e sequencial; cancelamento (110111/110112) marca a NF-e como cancelada e as manifestações do próprio destinatário (2102xx) preenchem a coluna Manifestação.
+  - Rejeições (cStat diferente de 137/138, como 656) e o 137 aparecem em mensagem informativa com o xMotivo. `VipException`, `ArgumentException` e `InvalidOperationException` aparecem em mensagem de aviso; os demais erros vão para a aba Erro, como no `frmPrincipal`.
+- **Estado persistido**: `distribuicao-{cnpj}-{hom|prod}.json` no diretório do executável (via `JsonRepository<T>`), um arquivo por CNPJ/CPF e ambiente, porque a sequência de NSU é separada. Guarda último NSU, maior NSU, data da última consulta, próxima consulta permitida, último cStat/xMotivo e até 500 documentos (os de NSU mais alto), com o XML de cada um.
+- Os XMLs completos (procNFe/procEventoNFe) são gravados pela própria lib em `{Diretorio}\{CNPJ}\NFe\Recebidos\yyyyMM` quando "Salvar arquivos" está ligado; a Demo não grava esses arquivos.
+
 ## Observações
 
+- **Schemas**: o csproj copia `schemas\*.xsd` do repositório para `bin\<config>\schemas` a cada build (pasta padrão do campo "Diretório de Schemas"). Se o `configuracao.json` apontar para outra pasta, ela precisa ter os XSD atualizados.
 - **`Vip.Fiscal` apenas para cálculo**: a Demo calcula valores com `Vip.Fiscal` e preenche `NFeDetImposto` (ICMS/PIS/COFINS), `IbsCbs` por item e `NFeTotal.IbsCbsTot` com os modelos da lib (`frmPrincipal.cs:~941` monta `new NFeTotal {IcmsTot = icmsTot, IbsCbsTot = GerarIbsCbsTotal(tributacoes)}`). O refactor foi concluído no commit `13e783b` (plano em `docs/superpowers/plans/2026-08-01-vip-fiscal-demo-refactor.md`); guia de consumo do pacote em `docs/GUIA-CONSUMO-VIP-FISCAL.md`.
 - **Valores provisórios**: `CClassTrib = "000001"` e `Cst = "000"` do IBS/CBS são placeholders de demonstração (`frmPrincipal.cs:~1384`); não use em produção sem classificação fiscal validada.
 - **Sem testes automatizados** para a UI.

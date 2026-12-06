@@ -328,6 +328,27 @@ namespace Vip.DFe.Demo
             }
         }
 
+        private void btnDistribuicaoDFe_Click(object sender, EventArgs e)
+        {
+            var mensagemValidacao = "";
+
+            if (txtCertificadoNumeroSerie.Text.IsNullOrEmpty())
+                mensagemValidacao += "Número de série do certificado não informado\r\n";
+
+            if (txtEmitenteCnpj.Text.IsNullOrEmpty())
+                mensagemValidacao += "CNPJ do emitente (interessado na Distribuição DF-e) não informado\r\n";
+
+            if (mensagemValidacao.IsNotNullOrEmpty())
+            {
+                MessageBox.Show("Verifique as validações abaixo:\r\n\r\n" + mensagemValidacao, "Validação", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            SalvarConfiguracao();
+            using (var frm = new frmDistribuicaoDFe(_configuracao))
+                frm.ShowDialog(this);
+        }
+
         #endregion
 
         #region Métodos Função
@@ -1807,39 +1828,7 @@ namespace Vip.DFe.Demo
         private NFeService ObterServico()
         {
             SalvarConfiguracao();
-
-            var service = new NFeService();
-
-            service.Configuracoes.CNPJ = _configuracao.EmitenteCnpj;
-            service.Configuracoes.Ambiente = _configuracao.Ambiente;
-            service.Configuracoes.TipoEmissao = _configuracao.TipoEmissao;
-            service.Configuracoes.Modelo = _configuracao.Modelo;
-            service.Configuracoes.Versao = _configuracao.Versao;
-
-            service.Configuracoes.NFCeIdToken = _configuracao.IdToken;
-            service.Configuracoes.NFCeCSC = _configuracao.CscToken;
-            service.Configuracoes.NFCeVersaoQrCode = _configuracao.NFCeVersaoQrCode;
-
-            service.Configuracoes.RemoverAcentos = _configuracao.RemoverAcentos;
-            service.Configuracoes.RemoverEspacos = _configuracao.RemoverEspacos;
-            service.Configuracoes.ExibeErrosSchema = _configuracao.ExibirErroSchema;
-            service.Configuracoes.EnviarModoSincrono = _configuracao.EnviarModoSincrono;
-
-            service.Configuracoes.Certificado.Certificado = _configuracao.CertificadoNumeroSerie;
-            service.Configuracoes.Certificado.Senha = _configuracao.CertificadoSenha;
-            service.Configuracoes.Certificado.ManterEmCache = _configuracao.CertificadoManterCache;
-
-            service.Configuracoes.Arquivos.Salvar = _configuracao.SalvarArquivos;
-            service.Configuracoes.Arquivos.Diretorio = _configuracao.DiretorioArquivos;
-            service.Configuracoes.Arquivos.DiretorioSchemas = _configuracao.DiretorioSchemas;
-
-            service.Configuracoes.Webservices.UF = _configuracao.Estado;
-            service.Configuracoes.Webservices.IntervaloTentativas = _configuracao.IntervaloTentativas;
-            service.Configuracoes.Webservices.NumeroTentativas = _configuracao.NumeroTentativas;
-            service.Configuracoes.Webservices.Timeout = new TimeSpan(0, 0, _configuracao.Timeout);
-            service.Configuracoes.Webservices.Configurar();
-
-            return service;
+            return NFeServiceFactory.Criar(_configuracao);
         }
 
         #endregion

@@ -88,6 +88,11 @@
     <Compile Include="Extensions\StringExtensions.cs" />
     <Compile Include="Models\CertificadoDigital.cs" />
     <Compile Include="Models\ItemTributavelDemo.cs" />
+    <Compile Include="Models\DocumentoDistribuidoLinha.cs" />
+    <Compile Include="Models\EstadoDistribuicao.cs" />
+    <Compile Include="Services\DistribuicaoDemoService.cs" />
+    <Compile Include="Services\NFeServiceFactory.cs" />
+    <Compile Include="Services\ResultadoConsultaDistribuicao.cs" />
     <Compile Include="Services\ResultadoTributacaoDemo.cs" />
     <Compile Include="Services\TributacaoDemoService.cs" />
     <Compile Include="Helpers\CertificadoHelper.cs" />
@@ -95,6 +100,12 @@
     <Compile Include="Models\Configuracao.cs" />
     <Compile Include="Data\ConfiguracaoService.cs" />
     <Compile Include="Data\JsonRepository.cs" />
+    <Compile Include="frmDistribuicaoDFe.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmDistribuicaoDFe.Designer.cs">
+      <DependentUpon>frmDistribuicaoDFe.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmPrincipal.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -110,6 +121,9 @@
     <Compile Include="Models\Item.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="frmDistribuicaoDFe.resx">
+      <DependentUpon>frmDistribuicaoDFe.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="frmPrincipal.resx">
       <DependentUpon>frmPrincipal.cs</DependentUpon>
     </EmbeddedResource>
@@ -135,6 +149,14 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Copia os XSD do repositório (schemas/) para bin\<config>\schemas, pasta padrão de "Diretório de Schemas" da Demo. -->
+    <None Include="..\..\schemas\*.xsd">
+      <Link>schemas\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>False</Visible>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Vip.DFe\Vip.DFe.csproj">

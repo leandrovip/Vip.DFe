@@ -39,7 +39,23 @@
 | Cancelamento por substituição | `CancelarSubstituicao(...)` | `NFeRecepcaoEventoResposta` |
 | Carta de correção | `CartaCorrecao(cnpj, chave, seq, correcao)` | `NFeRecepcaoEventoResposta` |
 | Inutilização | `Inutilizar(cnpj, justificativa, modelo, serie, ini, fim)` | `NFeInutilizacaoResposta` |
+| Distribuição DF-e por último NSU | `DistribuicaoDFePorUltimoNsu(cnpjCpf, ultimoNsu)` | `NFeDistribuicaoDFeResposta` |
+| Distribuição DF-e por NSU | `DistribuicaoDFePorNsu(cnpjCpf, nsu)` | `NFeDistribuicaoDFeResposta` |
+| Distribuição DF-e por chave | `DistribuicaoDFePorChave(cnpjCpf, chave)` | `NFeDistribuicaoDFeResposta` |
+| Manifestação do destinatário | `ManifestarDestinatario(cnpjCpf, chave, NFeTipoManifestacao tipo, justificativa = null, sequencialEvento = 1)` | `NFeRecepcaoEventoResposta` |
 | Assinatura/validação | `Assinar(cert)`, `Validar()` | void |
+
+#### Distribuição DF-e e Manifestação do Destinatário
+
+> Guia de uso e boas práticas para não cair no consumo indevido (656): [`GUIA-DISTRIBUICAO-DFE.md`](../GUIA-DISTRIBUICAO-DFE.md).
+
+- **Endpoint:** Ambiente Nacional (autorizadora `AN`), independente da UF configurada, da contingência e do modelo (`NFeConfigWebService.ObterUrlAmbienteNacional`). `cUFAutor` é enviado com `Webservices.UF` e omitido quando a UF for AN/EX/SU.
+- **`cnpjCpf` vazio** usa `Configuracoes.CNPJ`; `ultimoNsu` vazio equivale a `"0"`. NSU numérico com até 15 dígitos (zero-preenchido na mensagem).
+- **Retorno:** `NFeDistribuicaoDFeResposta.Resultado` (cabeçalho `retDistDFeInt`: `CStat`, `Motivo`, `DhResp`, `UltNSU`, `MaxNSU`) e `Documentos` (`NFeDocumentoDistribuido`: `Nsu`, `Schema`, `Tipo`, `Xml`, `Chave`, `TipoEvento`, `SequencialEvento`, `Erro`, e `ObterResumoNFe()`, `ObterNFe()`, `ObterResumoEvento()`, `ObterEvento()`). O tipo é decidido pelo prefixo do `schema` do `docZip` (`resNFe`, `procNFe`, `resEvento`, `procEventoNFe`); falha ao descompactar um `docZip` preenche `Erro` no item, sem lançar exceção. `TipoEvento` é texto, para nunca falhar com evento desconhecido; `ObterEvento()` lança `VipException` quando o tipo não existe em `NFeTipoEvento`.
+- **Regras da NT 2014.002 (a lib não bloqueia nem repete chamadas):** até 50 documentos por consulta (continue de `UltNSU` enquanto `PossuiMaisDocumentos`: cStat 138 e `UltNSU` < `MaxNSU`); com cStat 137, 656 ou `UltNSU` = `MaxNSU`, aguardar 1 hora (`DeveAguardar`, `ProximaConsultaPermitida` = `DhResp` + 1 h; repetir a consulta dentro da janela reinicia o bloqueio); até 20 consultas/hora por NSU/chave; NSU zero ou muito antigo retorna só os últimos 90 dias. **Persistir o `UltNSU` é responsabilidade de quem consome a lib.**
+- **Manifestação:** `NFeTipoManifestacao` = `ConfirmacaoOperacao` (210200), `CienciaOperacao` (210210), `DesconhecimentoOperacao` (210220), `OperacaoNaoRealizada` (210240). `cOrgao` = 91. Justificativa (15 a 255 caracteres) obrigatória em `OperacaoNaoRealizada`, opcional em `DesconhecimentoOperacao` e ignorada nos demais; sequencial de 1 a 99. Os `descEvento` não levam acento ("Confirmacao da Operacao", "Ciencia da Operacao", "Desconhecimento da Operacao", "Operacao nao Realizada").
+- **Schemas:** `distDFeInt_v1.01.xsd` e `envConfRecebto_v1.00.xsd` (com os includes) precisam estar em `Arquivos.DiretorioSchemas`; o pacote NuGet não leva os XSD, quem consome deve distribuí-los.
+- **Validado em homologação (2026-12-06):** consulta por último NSU com SOAP 1.2 e envelope wrapped (retorno 137), na URL `hom1.nfe.fazenda.gov.br` (as `hom.nfe…` foram desligadas em 23/05/2022). **Hipótese a validar:** envio da manifestação ao AN e a adaptação alfanumérica do schema de manifestação.
 
 ### SAT (`CFeService`)
 

@@ -25,5 +25,34 @@ namespace Vip.DFe.Service
         }
 
         #endregion
+
+        #region Methods
+
+        /// <summary>
+        ///     Amplia os limites de tamanho da mensagem (padrão do WCF: 64 KB / 8 KB por string), necessário em serviços
+        ///     que retornam lotes grandes, como a Distribuição DF-e. Deve ser chamado antes da primeira chamada ao serviço.
+        /// </summary>
+        /// <param name="tamanhoMaximo">Tamanho máximo, em bytes, da mensagem recebida.</param>
+        protected void ConfigurarLimitesMensagem(int tamanhoMaximo)
+        {
+            if (!(Endpoint?.Binding is CustomBinding binding)) return;
+
+            var http = binding.Elements.Find<HttpTransportBindingElement>();
+            if (http != null)
+            {
+                http.MaxReceivedMessageSize = tamanhoMaximo;
+                http.MaxBufferSize = tamanhoMaximo;
+            }
+
+            var encoding = binding.Elements.Find<TextMessageEncodingBindingElement>();
+            if (encoding != null)
+            {
+                encoding.ReaderQuotas.MaxStringContentLength = tamanhoMaximo;
+                encoding.ReaderQuotas.MaxArrayLength = tamanhoMaximo;
+                encoding.ReaderQuotas.MaxDepth = 64;
+            }
+        }
+
+        #endregion
     }
 }

@@ -179,8 +179,8 @@ namespace Vip.DFe.NFe.Configuration
 
             #region AN (Servidor Nacional de Manifestação Destinatario(Recepção Evento) e Serviço de Distribuição NFe
 
-            new NFeEndereco(NFeTipoServico.NFeDistribuicaoDFe, NFeModelo.NFe, "AN", NFeVersao.v400, TipoAmbiente.Homologacao, "https://hom.nfe.fazenda.gov.br/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx"),
-            new NFeEndereco(NFeTipoServico.RecepcaoEvento, NFeModelo.NFe, "AN", NFeVersao.v400, TipoAmbiente.Homologacao, "https://hom.nfe.fazenda.gov.br/NFeRecepcaoEvento4/NFeRecepcaoEvento4.asmx"),
+            new NFeEndereco(NFeTipoServico.NFeDistribuicaoDFe, NFeModelo.NFe, "AN", NFeVersao.v400, TipoAmbiente.Homologacao, "https://hom1.nfe.fazenda.gov.br/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx"),
+            new NFeEndereco(NFeTipoServico.RecepcaoEvento, NFeModelo.NFe, "AN", NFeVersao.v400, TipoAmbiente.Homologacao, "https://hom1.nfe.fazenda.gov.br/NFeRecepcaoEvento4/NFeRecepcaoEvento4.asmx"),
 
             #endregion
 

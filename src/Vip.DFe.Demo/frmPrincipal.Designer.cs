@@ -194,6 +194,7 @@
             this.lblFuncoes = new System.Windows.Forms.Label();
             this.cboFuncoes = new System.Windows.Forms.ComboBox();
             this.btnExecutar = new System.Windows.Forms.Button();
+            this.btnDistribuicaoDFe = new System.Windows.Forms.Button();
             this.btnSalvarConfiguracao = new System.Windows.Forms.Button();
             this.btnSair = new System.Windows.Forms.Button();
             this.txtXml = new FastColoredTextBoxNS.FastColoredTextBox();
@@ -1914,6 +1915,7 @@
             this.tbpAcoes.Controls.Add(this.lblFuncoes);
             this.tbpAcoes.Controls.Add(this.cboFuncoes);
             this.tbpAcoes.Controls.Add(this.btnExecutar);
+            this.tbpAcoes.Controls.Add(this.btnDistribuicaoDFe);
             this.tbpAcoes.Location = new System.Drawing.Point(4, 23);
             this.tbpAcoes.Name = "tbpAcoes";
             this.tbpAcoes.Padding = new System.Windows.Forms.Padding(3);
@@ -1975,7 +1977,7 @@
             this.txtParametro.Location = new System.Drawing.Point(262, 24);
             this.txtParametro.Margin = new System.Windows.Forms.Padding(3, 4, 3, 3);
             this.txtParametro.Name = "txtParametro";
-            this.txtParametro.Size = new System.Drawing.Size(617, 27);
+            this.txtParametro.Size = new System.Drawing.Size(437, 27);
             this.txtParametro.TabIndex = 1;
             this.txtParametro.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
             // 
@@ -2013,13 +2015,23 @@
             // btnExecutar
             // 
             this.btnExecutar.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Bold);
-            this.btnExecutar.Location = new System.Drawing.Point(885, 13);
+            this.btnExecutar.Location = new System.Drawing.Point(705, 13);
             this.btnExecutar.Name = "btnExecutar";
             this.btnExecutar.Size = new System.Drawing.Size(141, 38);
             this.btnExecutar.TabIndex = 2;
             this.btnExecutar.Text = "Executar";
             this.btnExecutar.UseVisualStyleBackColor = true;
             this.btnExecutar.Click += new System.EventHandler(this.btnExecutar_Click);
+            //
+            // btnDistribuicaoDFe
+            //
+            this.btnDistribuicaoDFe.Location = new System.Drawing.Point(852, 13);
+            this.btnDistribuicaoDFe.Name = "btnDistribuicaoDFe";
+            this.btnDistribuicaoDFe.Size = new System.Drawing.Size(174, 38);
+            this.btnDistribuicaoDFe.TabIndex = 3;
+            this.btnDistribuicaoDFe.Text = "Distribuição DF-e /\r\nManifestação...";
+            this.btnDistribuicaoDFe.UseVisualStyleBackColor = true;
+            this.btnDistribuicaoDFe.Click += new System.EventHandler(this.btnDistribuicaoDFe_Click);
             // 
             // btnSalvarConfiguracao
             // 
@@ -2784,6 +2796,7 @@
         private System.Windows.Forms.Button btnGerarDezItens;
         private System.Windows.Forms.DataGridView dgItem;
         private System.Windows.Forms.Button btnExecutar;
+        private System.Windows.Forms.Button btnDistribuicaoDFe;
         private System.Windows.Forms.TextBox txtTotalItens;
         private System.Windows.Forms.Label lblTotalItens;
         private System.Windows.Forms.TextBox txtRegistros;
