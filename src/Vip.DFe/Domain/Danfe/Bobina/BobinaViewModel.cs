@@ -148,8 +148,8 @@ namespace Vip.DFe.Danfe.Bobina
             model.MensagemSefaz = string.IsNullOrWhiteSpace(protocolo?.XMsg) ? null : protocolo.XMsg.Trim();
 
             var infAdic = infNFe.InformacaoAdicional;
-            model.InformacoesFisco = Limpar(infAdic?.InformacaoFisco);
-            model.InformacoesComplementares = Limpar(infAdic?.InformacaoComplementar);
+            model.InformacoesFisco = QuebrarLinhas(infAdic?.InformacaoFisco);
+            model.InformacoesComplementares = QuebrarLinhas(infAdic?.InformacaoComplementar);
 
             return model;
         }
@@ -305,6 +305,11 @@ namespace Vip.DFe.Danfe.Bobina
         }
 
         private static string Limpar(string texto) => string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
+
+        /// <summary>
+        ///     ';' é a convenção de quebra de linha dos campos de texto livre do XML (o DANFE A4 faz o mesmo).
+        /// </summary>
+        private static string QuebrarLinhas(string texto) => Limpar(texto)?.Replace(';', (char) 10);
 
         #endregion
     }

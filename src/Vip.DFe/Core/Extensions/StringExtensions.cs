@@ -187,9 +187,15 @@ namespace Vip.DFe.Extensions
             return texto;
         }
 
+        /// <summary>
+        ///     Troca cada quebra de linha (CRLF do Windows, CR ou LF) por um único ';', a convenção de quebra de linha nos
+        ///     campos de texto livre do XML (infCpl, infAdFisco, infAdProd, xCorrecao). O DANFE converte ';' em quebra.
+        /// </summary>
         public static string RemoveBreakline(this string text)
         {
-            return text.IsNullOrEmpty() ? "" : text.Replace('\r', ';').Replace('\n', ';');
+            if (text.IsNullOrEmpty()) return "";
+
+            return text.Replace(QuebraLinhaWindows, ";").Replace((char) 13, ';').Replace((char) 10, ';');
         }
 
         /// <summary>
@@ -232,6 +238,7 @@ namespace Vip.DFe.Extensions
         /// <summary>
         ///     Converte string para int32.
         /// </summary>
+        /// <param name="value"></param>
         /// <param name="format">Format Provider</param>
         /// <returns>System.Int32.</returns>
         public static int ToInt32(this string value, IFormatProvider format)
@@ -242,7 +249,9 @@ namespace Vip.DFe.Extensions
         /// <summary>
         ///     Converte string para int32.
         /// </summary>
+        /// <param name="def"></param>
         /// <param name="format">Format Provider</param>
+        /// <param name="value"></param>
         /// <returns>System.Int32.</returns>
         /// <exception cref="VipException">Erro ao converter string</exception>
         public static int ToInt32(this string value, int def, IFormatProvider format)
@@ -263,6 +272,7 @@ namespace Vip.DFe.Extensions
         /// <summary>
         ///     Converte string para int64
         /// </summary>
+        /// <param name="value"></param>
         /// <param name="def">Definição</param>
         /// <returns>System.Int64.</returns>
         public static long ToInt64(this string value, long def = -1)
@@ -273,6 +283,7 @@ namespace Vip.DFe.Extensions
         /// <summary>
         ///     Converte string para int64
         /// </summary>
+        /// <param name="value"></param>
         /// <param name="format">Format Provider</param>
         /// <returns>System.Int64.</returns>
         public static long ToInt64(this string value, IFormatProvider format)
@@ -412,5 +423,7 @@ namespace Vip.DFe.Extensions
 
             return hashBytes.ObterHex();
         }
+
+        private static readonly string QuebraLinhaWindows = new string(new[] {(char) 13, (char) 10});
     }
 }

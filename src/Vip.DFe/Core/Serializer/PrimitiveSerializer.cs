@@ -6,6 +6,7 @@ using System.Xml.Linq;
 using Vip.DFe.Attributes;
 using Vip.DFe.Enum;
 using Vip.DFe.Extensions;
+using Vip.DFe.Helpers;
 
 namespace Vip.DFe.Serializer
 {
@@ -233,7 +234,9 @@ namespace Vip.DFe.Serializer
 
             if (estaVazio) return xmlTag;
 
-            var elementValue = options.RemoverAcentos ? conteudoProcessado.RemoveAccent() : conteudoProcessado;
+            // Sempre limpa para a faixa do TString (U+0020–U+00FF), independente de RemoverAcentos; texto válido não muda.
+            var elementValue = ConteudoXmlHelper.Limpar(conteudoProcessado);
+            elementValue = options.RemoverAcentos ? elementValue.RemoveAccent() : elementValue;
             elementValue = options.RemoverEspacos ? elementValue.TrimVip() : elementValue;
 
             switch (tag)
@@ -268,6 +271,7 @@ namespace Vip.DFe.Serializer
         /// <param name="item">The item.</param>
         /// <param name="prop">The property.</param>
         /// <param name="options">The options.</param>
+        /// <param name="idx"></param>
         /// <returns>The deserialized fundamental primitive from the XElement.</returns>
         public static object Deserialize(DFeBaseAttribute tag, XObject parentElement, object item, PropertyInfo prop, SerializerOptions options, int idx = -1)
         {

@@ -45,6 +45,20 @@ XxxServXxx                 → serviço que executa a operação
 - **Regra**: não emitir tags opcionais vazias. Se o grupo/campo não tem conteúdo (ou a condição de negócio não se aplica), `ShouldSerializeXxx()` deve retornar `false`.
 - Commit de referência: `fix(nfe): Corrige serialização XML de elementos opcionais na NFe`.
 
+## Caracteres no XML gerado (TString)
+
+- Todo texto gravado no XML (elemento e atributo) passa por `ConteudoXmlHelper.Limpar` (`Core/Helpers/ConteudoXmlHelper.cs`), chamado em `PrimitiveSerializer.ProcessContent` **independente de `RemoverAcentos`** (issue #29). O tipo `TString` dos schemas só aceita U+0020 a U+00FF.
+- Troca: travessões, hífens Unicode, sinal de menos (U+2212) e marcador (U+2022) → `-`; aspas duplas curvas → `"`; aspas simples curvas → `'`; reticências (U+2026) → `...`; caracteres de controle (tab, CR, LF) → espaço. O que sobrar acima de U+00FF (emoji, €, ™, ideogramas) é removido.
+- **Texto válido não muda**: sem caractere fora da faixa, a mesma instância é devolvida (sem alocação), sem aparar nem juntar espaços — um XML autorizado, carregado e gerado de novo continua idêntico e mantém a assinatura. Bordas com espaço continuam a cargo de `RemoverEspacos`/`TrimVip`. A leitura (desserialização) não é alterada.
+- Em homologação, o `xProd` do item 1 e o `xNome` do destinatário são mascarados pela lib; para testar caracteres nesses campos, use o item 2 ou mais.
+
+## Quebra de linha nos campos de texto livre
+
+- O XML não aceita quebra de linha (o `TString` proíbe caracteres de controle). A convenção é **`;`**: em `infCpl`, `infAdFisco`, `infAdProd` e `xCorrecao` (CC-e), cada quebra (CRLF do Windows, CR ou LF) vira **um único** `;` (`StringExtensions.RemoveBreakline`). Duas quebras seguidas viram `;;` (linha em branco).
+- O DANFE converte `;` em quebra de linha: A4 (informações complementares e informações adicionais do produto) e bobina (informações complementares e do fisco, `BobinaViewModel.QuebrarLinhas`).
+- Nos demais campos (`xProd`, `xNome`, endereço etc.), a quebra de linha vira espaço (`ConteudoXmlHelper`).
+- **Para quem consome a lib (ex.: VipERP):** pode enviar o texto com quebras de linha normais ou com `;`. Não use `;` como pontuação comum nesses campos (ex.: "Pedido 123; entrega amanhã"): o DANFE quebra a linha ali; para separar na mesma linha, use `,` ou ` - `. A troca não aumenta o tamanho do texto (limites do XSD: `infCpl` 5000, `infAdFisco` 2000, `infAdProd` 500).
+
 ## Núcleo
 
 - `DFeSerializer`/`DFeSerializer<T>` (opções em `SerializerOptions`; `SaveOptions` flags).

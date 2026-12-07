@@ -207,6 +207,19 @@ namespace Vip.DFe.Tests.Danfe
         }
 
         [Fact]
+        public void Modelo_InformacoesComPontoEVirgula_DeveQuebrarLinhaComoNoA4()
+        {
+            var nfe = CriarNFCe();
+            nfe.InfNFe.InformacaoAdicional.InformacaoComplementar = "PEDIDO 123;ENTREGA AMANHA";
+            nfe.InfNFe.InformacaoAdicional.InformacaoFisco = "FISCO 1;FISCO 2";
+
+            var model = BobinaViewModel.Criar(nfe, null);
+
+            Assert.Equal(new[] {"PEDIDO 123", "ENTREGA AMANHA"}, model.InformacoesComplementares.Split((char) 10));
+            Assert.Equal(new[] {"FISCO 1", "FISCO 2"}, model.InformacoesFisco.Split((char) 10));
+        }
+
+        [Fact]
         public void Modelo_SemDestinatario_DeveImprimirConsumidorNaoIdentificado()
         {
             var nfe = CriarNFCe();
