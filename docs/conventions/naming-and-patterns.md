@@ -4,7 +4,7 @@
 
 ## Estrutura e namespaces
 
-- **Pastas numeradas por camada** espelhadas em namespaces: `0-Domain`, `1-Services`, `2-Core`, `3-Infra` → `Vip.DFe.NFe`, `Vip.DFe.SAT`, `Vip.DFe.Danfe`, `Vip.DFe.Serializer`, `Vip.DFe.Cryptography`, etc.
+- **Uma pasta por camada** (`Domain`, `Services`, `Core`, `Infra`, sem numeração desde 2026-12). O nome da camada não entra no namespace; as subpastas, sim: `Vip.DFe.NFe`, `Vip.DFe.SAT`, `Vip.DFe.Danfe`, `Vip.DFe.Serializer`, `Vip.DFe.Cryptography`, etc.
 - **Sub-pastas seguem o leiaute fiscal**: `NotaFiscal/Identificacao`, `Emitente`, `Destinatario`, `Detalhe`, `Total`, `Transporte`, `Pagamento` — refletindo os grupos do XML.
 
 ## Entidades de domínio
@@ -31,7 +31,7 @@ XxxResposta                → resultado de alto nível (XmlEnvio, XmlRetorno, E
 XxxServXxx                 → serviço que executa a operação
 ```
 
-- Bases: `RequestBase`/`ResponseBase`/`NFeResultBase`/`NFeServBase` (`1-Services/NFe/ServBase`).
+- Bases: `RequestBase`/`ResponseBase`/`NFeResultBase`/`NFeServBase` (`Services/NFe/ServBase`).
 - Respostas SAT: `Vip.DFe.SAT.Response` (`SatResponse` + especializações por operação).
 
 ## Configuração
@@ -59,7 +59,7 @@ XxxServXxx                 → serviço que executa a operação
 
 ## Inconsistências observadas
 
-- **`0-Domain/Enum` vs `Shared/Enum`**: enums do núcleo ficam em `Vip.DFe.Enum` (`Ocorrencia`, `SaveOptions`, `SignDigest`, `TipoCertificado`), enums fiscais compartilhados em `Vip.DFe.Shared.Enum` — atenção a namespaces duplicados na base (ex.: `Vip.DFe.Enum` e `Vip.DFe.SAT.Enum` coexistem).
+- **`Domain/Enum` vs `Shared/Enum`**: enums do núcleo ficam em `Vip.DFe.Enum` (`Ocorrencia`, `SaveOptions`, `SignDigest`, `TipoCertificado`), enums fiscais compartilhados em `Vip.DFe.Shared.Enum` — atenção a namespaces duplicados na base (ex.: `Vip.DFe.Enum` e `Vip.DFe.SAT.Enum` coexistem).
 - **Uso de `Vip.Fiscal` na Demo vs modelos próprios na lib** (duplicidade de modelos de imposto).
 - **`propertyChanged` via Fody** mas comentários/`[DesignerSerializationVisibility]` manuais em propriedades — sem padrão único documentado.
 - **`XxxResposta.Resultado` vs `XxxResponse`**: nomes próximos para conceitos diferentes (resultado de alto nível vs mensagem) — `Hipótese a validar` se a distinção está clara para consumidores.

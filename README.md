@@ -242,10 +242,10 @@ Vip.DFe/
 └── src/
     ├── Vip.DFe.sln
     ├── Vip.DFe/        # Biblioteca (netstandard2.0)
-    │   ├── 0-Domain/   # Modelos fiscais: NFe, SAT, DANFE, Shared
-    │   ├── 1-Services/ # NFeService, CFeService, DanfeService, serviços SEFAZ, configuração
-    │   ├── 2-Core/     # Serialização, assinatura, WCF/SOAP, chave, certificado
-    │   └── 3-Infra/    # Exceções/Guard, gráficos, interops, writer
+    │   ├── Domain/   # Modelos fiscais: NFe, SAT, DANFE, Shared
+    │   ├── Services/ # NFeService, CFeService, DanfeService, serviços SEFAZ, configuração
+    │   ├── Core/     # Serialização, assinatura, WCF/SOAP, chave, certificado
+    │   └── Infra/    # Exceções/Guard, gráficos, interops, writer
     ├── Vip.DFe.Demo/   # Aplicativo WinForms (.NET Framework 4.8)
     └── Vip.DFe.Tests/  # Testes xUnit
 ```

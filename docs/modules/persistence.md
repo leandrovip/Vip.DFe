@@ -13,7 +13,7 @@
 
 ### Organização
 
-`NFeConfigArquivo` (`1-Services/NFe/Configuration/NFeConfigArquivo.cs`) monta caminhos no padrão:
+`NFeConfigArquivo` (`Services/NFe/Configuration/NFeConfigArquivo.cs`) monta caminhos no padrão:
 
 ```
 <Diretorio>/<CNPJ>/<Modelo>/<Fase>[/<yyyyMM>]/

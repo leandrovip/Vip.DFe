@@ -1,13 +1,13 @@
 # Modelo de Domínio
 
-> Código-fonte é a fonte de verdade (`src/Vip.DFe/0-Domain`). Não é catálogo de classes; apenas entidades principais, regras e relacionamentos. Itens incertos marcados como **Hipótese a validar**.
+> Código-fonte é a fonte de verdade (`src/Vip.DFe/Domain`). Não é catálogo de classes; apenas entidades principais, regras e relacionamentos. Itens incertos marcados como **Hipótese a validar**.
 
 ## Visão geral
 
 As entidades são POCOs com atributos de serialização (`[DFeRoot]`, `[DFeElement]` com `Id` do manual, `Ocorrencia`, `Ordem`, Min/Max), herdam `GenericClone<T>` (clone profundo) e implementam `INotifyPropertyChanged` (injetado por `PropertyChanged.Fody`). Modelos que vão à SEFAZ herdam `DFeSignDocument<T>` (possuem `Signature` XMLDSig); modelos de resposta/processados herdam `DFeDocument<T>`.
 
 ```
-0-Domain/
+Domain/
 ├── NFe/      → nota, eventos, protocolo, enums (43), interfaces de imposto
 ├── SAT/      → CFe/CFeCanc, funções SatRede/SatStatus, enums, interfaces de imposto
 ├── Danfe/    → ViewModels, Blocos, Elementos (renderização), enums
@@ -40,7 +40,7 @@ As entidades são POCOs com atributos de serialização (`[DFeRoot]`, `[DFeEleme
 
 ### Enums relevantes (`NFe/Enum`)
 
-São **43** enums em `0-Domain/NFe/Enum`.
+São **43** enums em `Domain/NFe/Enum`.
 
 - `NFeVersao` (v400), `NFeModelo` (NFe/NFCe), `NFeStatus` (estados do componente), `NFeSchema` (nomes de XSD).
 - Fiscais: `NFeFinalidade`, `NFeTipo` (entrada/saída), `NFeDestinoOperacao`, `NFeConsumidorFinal`, `NFePresencaComprador`, `NFeIndIeDest`, `NFeIndTotal`, `NFeModalidadeBC/BCST`, `NFeMotivoDesoneracao`, `NFeTipoEvento`, `NFeBandeiraCartao`, etc.
@@ -73,7 +73,7 @@ No DANFE, `DanfeViewModel.ModoEspelho` indica pré-visualização sem protocolo 
 
 ### Regras de domínio (exemplos)
 
-- **Chave de 44 dígitos** gerada por `ChaveDFe.Gerar` (2-Core); dígito verificador por `DigitoVerificador`.
+- **Chave de 44 dígitos** gerada por `ChaveDFe.Gerar` (Core); dígito verificador por `DigitoVerificador`.
 - **Validação de campos** ocorre em runtime pela serialização (Min/Max/Ocorrencia nos atributos) e via XSD (`NFeCollection.Validar`), com mensagens PT-BR do `DFeSerializer`.
 - **Digest da assinatura conferido** no retorno da SEFAZ (`NFeService`), se `ValidarDigest`.
 
@@ -112,6 +112,6 @@ Enums comuns usados por NFe e SAT: `CodigoUF`, `TipoAmbiente`, `TipoEmissao`, `T
 
 ### Fatos confirmados (antes hipóteses)
 
-- **Distribuição DF-e**: implementada (`NFeService.DistribuicaoDFePor*`; modelos `NFeResumoNFe` e `NFeResumoEvento` em `0-Domain/NFe/Distribuicao/`). **Consulta Cadastro**: existe apenas como endereço/enum (`NFeTipoServico.NfeConsultaCadastro`, entradas em `NFeEnderecoCollection`) e schema em `schemas/`; **não há serviço implementado**.
-- **`3-Infra/Notification`**: não existe em disco e está excluído no csproj — resíduo de configuração.
+- **Distribuição DF-e**: implementada (`NFeService.DistribuicaoDFePor*`; modelos `NFeResumoNFe` e `NFeResumoEvento` em `Domain/NFe/Distribuicao/`). **Consulta Cadastro**: existe apenas como endereço/enum (`NFeTipoServico.NfeConsultaCadastro`, entradas em `NFeEnderecoCollection`) e schema em `schemas/`; **não há serviço implementado**.
+- **`Infra/Notification`**: não existe em disco e está excluído no csproj — resíduo de configuração.
 - **`NFeIndIntermed`, `NFeTpIntermedio`, `NFeIndProcesso` existem e têm usos distintos**: `NFeIde.IndIntermed` (indicador de intermediador), `NFeDetImportacao.TpIntermedio` (via de intermediação na importação) e `NFeProcRef.IndProc` (origem do processo referenciado) — não há sobreposição de finalidade.

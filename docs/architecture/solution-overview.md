@@ -30,22 +30,22 @@ Biblioteca .NET para emissão e gestão de Documentos Fiscais Eletrônicos (DFe)
 
 ## Resumo da arquitetura da biblioteca
 
-A lib `Vip.DFe` é organizada em pastas numeradas (espelho dos namespaces) com as seguintes responsabilidades:
+A lib `Vip.DFe` é organizada em uma pasta por camada (o nome da camada não entra no namespace; as subpastas, sim) com as seguintes responsabilidades:
 
 | Pasta | Responsabilidade |
 |---|---|
-| `0-Domain` | Modelos fiscais: NFe, SAT (CFe), DANFE (ViewModels/Blocos/Elementos) e enums compartilhados |
-| `1-Services` | Orquestradores (`NFeService`, `CFeService`, `DanfeService`, `DanfeEventoService`), servs SEFAZ (SOAP) e configuração |
-| `2-Core` | Infraestrutura de núcleo: atributos, `DFeSerializer`, assinatura (`SigningManager`), `DFeDocument<T>`, cliente WCF, `ChaveDFe`, certificado |
-| `3-Infra` | Suporte: exceções (`VipException`/`Guard`), gráficos (Gfx/Fonte), interops nativos, Writer |
+| `Domain` | Modelos fiscais: NFe, SAT (CFe), DANFE (ViewModels/Blocos/Elementos) e enums compartilhados |
+| `Services` | Orquestradores (`NFeService`, `CFeService`, `DanfeService`, `DanfeEventoService`), servs SEFAZ (SOAP) e configuração |
+| `Core` | Infraestrutura de núcleo: atributos, `DFeSerializer`, assinatura (`SigningManager`), `DFeDocument<T>`, cliente WCF, `ChaveDFe`, certificado |
+| `Infra` | Suporte: exceções (`VipException`/`Guard`), gráficos (Gfx/Fonte), interops nativos, Writer |
 | `schemas/` (raiz) | XSDs NFe/NFCe 4.00, eventos 1.00 e XMLDSig usados na validação |
 
-Ponto de entrada da API: os 4 orquestradores de `1-Services` (ver `docs/modules/api.md`).
+Ponto de entrada da API: os 4 orquestradores de `Services` (ver `docs/modules/api.md`).
 
 ## Como navegar
 
 1. **Entender a API pública** → `docs/modules/api.md`.
-2. **Entender o domínio** → `docs/modules/domain-model.md` e código em `0-Domain/`.
+2. **Entender o domínio** → `docs/modules/domain-model.md` e código em `Domain/`.
 3. **Entender orquestração/fluxos** → `docs/modules/application-services.md` e `docs/flows/main-business-flows.md`.
 4. **Integrações externas (SEFAZ/SAT/PDF)** → `docs/flows/integration-flows.md`.
 5. **Convenções de código** → `docs/conventions/naming-and-patterns.md`.
@@ -55,7 +55,7 @@ Ponto de entrada da API: os 4 orquestradores de `1-Services` (ver `docs/modules/
 ## Fatos confirmados no código
 
 - **Versão publicada diverge da versão do csproj**: o csproj marca `1.0.21`, mas o workflow `nuget.yml` publica `1.2.<run_number>` (série `1.1.x` até `1.1.46` veio do antigo GitHub Actions) (e `-beta` opcional no pacote). A versão real no NuGet é a do workflow.
-- **`3-Infra/Notification`**: está excluído do csproj (`Compile Remove`/`EmbeddedResource Remove`/`None Remove`) e a pasta não existe em disco — resíduo de configuração a limpar.
+- **`Infra/Notification`**: está excluído do csproj (`Compile Remove`/`EmbeddedResource Remove`/`None Remove`) e a pasta não existe em disco — resíduo de configuração a limpar.
 - **Assinatura com SHA-1 explícito**: `NFe.Assinar` e `NFeEvento` chamam `AssinarDocumento(..., SignDigest.SHA1)` (`NFe.cs:~100`, `NFeEvento.cs:~63`); `SigningManager` também usa `SignDigest.SHA1` como default.
 - **Cobertura de testes mínima**: apenas 4 arquivos de teste (ChaveDFe, DigitoVerificador, NFeConfig, DanfeViewModelCreator).
 - **DANFE**: somente NFe modelo 55; NFCe lança `NotSupportedException` (`DanfeViewModelCreator.cs:~125`).

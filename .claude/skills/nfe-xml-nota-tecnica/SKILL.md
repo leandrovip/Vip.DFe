@@ -17,16 +17,16 @@ A estrutura principal é:
 
 ```text
 src/Vip.DFe/
-├── 0-Domain/   # modelos XML fiscais
-├── 1-Services/ # serviços NF-e/SAT, configurações e integrações
-├── 2-Core/     # serializer, atributos, assinatura, XML, schemas
-└── 3-Infra/    # exceções, helpers, writer, graphics
+├── Domain/   # modelos XML fiscais
+├── Services/ # serviços NF-e/SAT, configurações e integrações
+├── Core/     # serializer, atributos, assinatura, XML, schemas
+└── Infra/    # exceções, helpers, writer, graphics
 ```
 
 Modelos NF-e ficam principalmente em:
 
 ```text
-src/Vip.DFe/0-Domain/NFe/NotaFiscal/
+src/Vip.DFe/Domain/NFe/NotaFiscal/
 ```
 
 Exemplos importantes:
@@ -384,7 +384,7 @@ Depois de editar código no `Vip.DFe`, executar pelo menos:
 dotnet build .\src\Vip.DFe\Vip.DFe.csproj
 ```
 
-Se tocar em `0-Domain`, `2-Core`, DANFE ou testes, considerar:
+Se tocar em `Domain`, `Core`, DANFE ou testes, considerar:
 
 ```powershell
 dotnet test .\src\Vip.DFe.Tests\Vip.DFe.Tests.csproj

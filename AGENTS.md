@@ -11,10 +11,10 @@ Guia operacional para agentes que trabalham neste repositório. Leia `docs/` ant
 ```
 src/
 ├── Vip.DFe/        # lib principal
-│   ├── 0-Domain/   # modelos fiscais NFe/SAT/DANFE + enums Shared
-│   ├── 1-Services/ # NFeService, CFeService, DanfeService, DanfeEventoService + servs SEFAZ + config
-│   ├── 2-Core/     # atributos, DFeSerializer, SigningManager, DFeDocument, WCF, ChaveDFe, certificado
-│   └── 3-Infra/    # VipException/Guard, Gfx/Fonte, interops nativos, Writer
+│   ├── Domain/     # modelos fiscais NFe/SAT/DANFE + enums Shared
+│   ├── Services/   # NFeService, CFeService, DanfeService, DanfeEventoService + servs SEFAZ + config
+│   ├── Core/       # atributos, DFeSerializer, SigningManager, DFeDocument, WCF, ChaveDFe, certificado
+│   └── Infra/      # VipException/Guard, Gfx/Fonte, interops nativos, Writer
 ├── Vip.DFe.Demo/   # WinForms .NET Framework 4.8 (MSBuild legado, packages.config) — EXEMPLO, não lib
 ├── Vip.DFe.Tests/  # xUnit net10.0 (cobertura mínima)
 └── Vip.DFe.sln
@@ -23,7 +23,7 @@ referencias/        # SUBMÓDULO git (repo dfe-referencia): NTs em .md, XSD dos 
 packages/           # dependências locais da Demo (nuget.config aponta para cá)
 ```
 
-- Pasta numerada = camada; namespace espelha a pasta.
+- Pasta de primeiro nível = camada (ordem de dependência: Domain → Services → Core → Infra). O namespace não leva o nome da camada: espelha as subpastas (ex.: `Domain/NFe/Enum` → `Vip.DFe.NFe.Enum`, `Core/Serializer` → `Vip.DFe.Serializer`).
 - Entidades de domínio = POCOs com `[DFeRoot]`/`[DFeElement]` (Id/Ocorrencia/Ordem/Min/Max) + `INotifyPropertyChanged` via Fody.
 - API pública = `NFeService`, `CFeService`, `DanfeService`, `DanfeEventoService` + modelos `DFeDocument<T>`.
 - Elementos opcionais usam `private bool ShouldSerializeXxx()` para não emitir tags vazias.
@@ -57,12 +57,12 @@ packages/           # dependências locais da Demo (nuget.config aponta para cá
 
 | Mudança | Onde mexer |
 |---|---|
-| Campo novo no leiaute NFe | Modelo em `0-Domain/NFe/NotaFiscal/...` + atributos; validar XSD em `schemas/`; testes |
-| Reforma tributária (IBS/CBS/IS) | Item em `0-Domain/NFe/NotaFiscal/Detalhe/Imposto/IbsCbs` + totais em `0-Domain/NFe/NotaFiscal/Total/` (`NFeIbsCbsTot`, IS) + skill NT |
-| Nova operação SEFAZ | Serviço em `1-Services/NFe/Serv*` (Request/Response/Resposta + interface `INFeXxx`) + endpoint em `NFeEnderecoCollection` + método em `NFeService` |
-| Mudança em serialização/assinatura | `2-Core/Serializer` / `2-Core/Cryptography` — impacto em toda a lib |
-| DANFE | `0-Domain/Danfe` (Modelo/Blocos/Elementos) + `1-Services/Danfe` |
-| Configuração de arquivos | `1-Services/NFe/Configuration/NFeConfigArquivo.cs` ou `SatArquivos` |
+| Campo novo no leiaute NFe | Modelo em `Domain/NFe/NotaFiscal/...` + atributos; validar XSD em `schemas/`; testes |
+| Reforma tributária (IBS/CBS/IS) | Item em `Domain/NFe/NotaFiscal/Detalhe/Imposto/IbsCbs` + totais em `Domain/NFe/NotaFiscal/Total/` (`NFeIbsCbsTot`, IS) + skill NT |
+| Nova operação SEFAZ | Serviço em `Services/NFe/Serv*` (Request/Response/Resposta + interface `INFeXxx`) + endpoint em `NFeEnderecoCollection` + método em `NFeService` |
+| Mudança em serialização/assinatura | `Core/Serializer` / `Core/Cryptography` — impacto em toda a lib |
+| DANFE | `Domain/Danfe` (Modelo/Blocos/Elementos) + `Services/Danfe` |
+| Configuração de arquivos | `Services/NFe/Configuration/NFeConfigArquivo.cs` ou `SatArquivos` |
 | Demo | `Vip.DFe.Demo` — projeto legado, compilar com `msbuild`, não `dotnet run` |
 
 ## Compilação e validação
@@ -74,7 +74,7 @@ dotnet test .\src\Vip.DFe.Tests\Vip.DFe.Tests.csproj    # testes (só Vip.DFe)
 dotnet build .\src\Vip.DFe\Vip.DFe.csproj               # só a lib
 ```
 
-- Compile os projetos impactados primeiro; rode testes ao tocar em `0-Domain`, `2-Core`, DANFE ou testes.
+- Compile os projetos impactados primeiro; rode testes ao tocar em `Domain`, `Core`, DANFE ou testes.
 - Não altere a versão no csproj: a versão publicada é definida pelo workflow `.github/workflows/nuget.yml` (`1.2.<run_number>`).
 - Repositório de origem: Gitea (`origin`, `ssh://git@dev.vipsolucoes.com:3022/vipsolucoes/vip-dfe.git`). O GitHub é mirror — não faça push direto nele.
 - CI: Gitea Actions (`.gitea/workflows/ci.yml`, runner `vip-linux`). Publicação NuGet: manual, GitHub Actions no mirror (`.github/workflows/nuget.yml`) com Trusted Publishing — o nuget.org não aceita OIDC do Gitea.
@@ -83,7 +83,7 @@ dotnet build .\src\Vip.DFe\Vip.DFe.csproj               # só a lib
 
 - `bin/`, `obj/`, `packages/`, `.vs/`, `.user`, `.DotSettings.user`, artefatos de build.
 - Documentação temporária/gerada não solicitada — não crie `.md` além do necessário.
-- `3-Infra/Notification` foi removido; o csproj ainda tem `Remove` residual — não reintroduza.
+- `Infra/Notification` foi removido — não reintroduza.
 
 ## Observações WinForms/API
 

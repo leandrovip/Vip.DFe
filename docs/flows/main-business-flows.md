@@ -5,7 +5,7 @@
 ## Fluxo NFe/NFCe — Autorização (síncrona e lote)
 
 - **Entrada**: `NFeService` com NFes preenchidas em `Documentos.NFe`.
-- **Camadas**: `1-Services/NFe/NFeService` → `ServAutorizacao` → `2-Core` (Service/WCF, Cryptography, Serializer) → `0-Domain` (modelos).
+- **Camadas**: `Services/NFe/NFeService` → `ServAutorizacao` → `Core` (Service/WCF, Cryptography, Serializer) → `Domain` (modelos).
 - **Passos**:
   1. `Configuracoes.Validar()` (resolve endpoint/webservice).
   2. Ajusta `ServicePointManager.SecurityProtocol` (TLS).
